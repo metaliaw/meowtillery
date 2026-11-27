@@ -591,5 +591,273 @@
       }
     ],
     "apoyo_aereo": "aereo_cr42"
+  },
+  "finlandes": {
+    "nombre": "Batallón Finlandés",
+    "nombre_corto": "Finlandés",
+    "raza": "Kotikissa (gato de casa finlandés)",
+    "lema": "Con sisu y sauna, ningún invierno es largo.",
+    "descripcion": "Gatos tercos y abrigados con tanques capturados o comprados. Rodean al enemigo, aguantan el frío juntos y no se rinden cuando las cosas se ponen feas.",
+    "color": "b8d4f0",
+    "unidades": [
+      {
+        "id": "pulla",
+        "clase": 1,
+        "nombre": "Pulla",
+        "inspirado_en": "BT-42",
+        "sprite": "res://assets/bt42.png",
+        "gato": "res://assets/gatos/pulla.png",
+        "escotilla": [
+          32,
+          7
+        ],
+        "casco": 20,
+        "blindaje": {
+          "frente": 3,
+          "flanco": 1,
+          "trasera": 0
+        },
+        "movimiento": 4,
+        "moral": 5,
+        "mania": "retroceso",
+        "mania_texto": "Retroceso: el obús de 114 sacude tanto el tanque que, después de disparar, ya no se mueve ese turno.",
+        "habilidades": [
+          "obus_114",
+          "talvisota",
+          "humo"
+        ],
+        "acciones": [
+          {
+            "nombre": "Obús de 114",
+            "dano": 8,
+            "penetracion": 1,
+            "alcance": [
+              2,
+              4
+            ]
+          },
+          {
+            "nombre": "Talvisota",
+            "escudo": 3
+          }
+        ]
+      },
+      {
+        "id": "salmiakki",
+        "clase": 2,
+        "nombre": "Salmiakki",
+        "inspirado_en": "StuG III G «Sturmi»",
+        "sprite": "res://assets/stug.png",
+        "gato": "res://assets/gatos/salmiakki.png",
+        "escotilla": [
+          33,
+          10
+        ],
+        "casco": 22,
+        "blindaje": {
+          "frente": 4,
+          "flanco": 1,
+          "trasera": 1
+        },
+        "movimiento": 4,
+        "moral": 5,
+        "sin_torreta": true,
+        "mania": "bajito",
+        "mania_texto": "Bajito: si no se movió en su turno, +1 de cobertura (cuesta verlo). Sin torreta: apunta con Encarar.",
+        "habilidades": [
+          "disparo_75_48",
+          "motti",
+          "humo"
+        ],
+        "acciones": [
+          {
+            "nombre": "Cañón de 75 largo",
+            "dano": 7,
+            "penetracion": 3,
+            "alcance": [
+              1,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": "karhu",
+        "clase": 3,
+        "nombre": "Karhu",
+        "inspirado_en": "KV-1 capturado",
+        "sprite": "res://assets/kv1.png",
+        "gato": "res://assets/gatos/karhu.png",
+        "escotilla": [
+          32,
+          6
+        ],
+        "casco": 29,
+        "blindaje": {
+          "frente": 5,
+          "flanco": 3,
+          "trasera": 1
+        },
+        "movimiento": 2,
+        "moral": 5,
+        "mania": "sisu",
+        "mania_texto": "Sisu: con un tercio de la vida o menos, no pierde moral por los golpes y pega +1.",
+        "habilidades": [
+          "disparo_76",
+          "sauna",
+          "humo"
+        ],
+        "acciones": [
+          {
+            "nombre": "Cañón de 76",
+            "dano": 6,
+            "penetracion": 3,
+            "alcance": [
+              1,
+              4
+            ]
+          },
+          {
+            "nombre": "Sauna",
+            "escudo": 3
+          }
+        ]
+      }
+    ],
+    "apoyo_aereo": "aereo_brewster"
+  },
+  "sueco": {
+    "nombre": "Batallón Sueco",
+    "nombre_corto": "Sueco",
+    "raza": "Svensk huskatt (gato doméstico sueco)",
+    "lema": "Neutrales... hasta que nos interrumpen el fika.",
+    "descripcion": "Gatos tranquilos que preferirían no pelear. El primer golpe casi no les hace nada, se juntan a tomar café y, cuando por fin se enojan, rugen como el león del norte.",
+    "color": "a8c8ff",
+    "unidades": [
+      {
+        "id": "kanelbulle",
+        "clase": 3,
+        "nombre": "Kanelbulle",
+        "inspirado_en": "Stridsvagn m/42",
+        "sprite": "res://assets/strv42.png",
+        "gato": "res://assets/gatos/kanelbulle.png",
+        "escotilla": [
+          33,
+          6
+        ],
+        "casco": 25,
+        "blindaje": {
+          "frente": 4,
+          "flanco": 2,
+          "trasera": 1
+        },
+        "movimiento": 3,
+        "moral": 5,
+        "mania": "neutral",
+        "mania_texto": "Neutral: el primer golpe que recibe en la batalla le hace la mitad. Después ya se enojó.",
+        "habilidades": [
+          "disparo_75_31",
+          "fika",
+          "humo"
+        ],
+        "acciones": [
+          {
+            "nombre": "Cañón de 75 corto",
+            "dano": 6,
+            "penetracion": 2,
+            "alcance": [
+              1,
+              4
+            ]
+          },
+          {
+            "nombre": "Fika",
+            "escudo": 2
+          }
+        ]
+      },
+      {
+        "id": "kottbulle",
+        "clase": 1,
+        "nombre": "Köttbulle",
+        "inspirado_en": "Landsverk L-60 (Strv m/40)",
+        "sprite": "res://assets/l60.png",
+        "gato": "res://assets/gatos/kottbulle.png",
+        "escotilla": [
+          36,
+          10
+        ],
+        "casco": 18,
+        "blindaje": {
+          "frente": 2,
+          "flanco": 1,
+          "trasera": 0
+        },
+        "movimiento": 6,
+        "moral": 5,
+        "mania": "torsion",
+        "mania_texto": "Barras de torsión: el terreno que cuesta más de 1 le cuesta 1 de movimiento menos.",
+        "habilidades": [
+          "disparo_37",
+          "primo_victoria",
+          "aceleron"
+        ],
+        "acciones": [
+          {
+            "nombre": "Cañón de 37",
+            "dano": 5,
+            "penetracion": 2,
+            "alcance": [
+              1,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lussekatt",
+        "clase": 2,
+        "nombre": "Lussekatt",
+        "inspirado_en": "Sav m/43",
+        "sprite": "res://assets/savm43.png",
+        "gato": "res://assets/gatos/lussekatt.png",
+        "escotilla": [
+          36,
+          9
+        ],
+        "casco": 21,
+        "blindaje": {
+          "frente": 4,
+          "flanco": 1,
+          "trasera": 1
+        },
+        "movimiento": 4,
+        "moral": 5,
+        "sin_torreta": true,
+        "mania": "artillero",
+        "mania_texto": "Artillero: si no se movió, dispara 1 casilla más lejos. Sin torreta: apunta con Encarar.",
+        "habilidades": [
+          "obus_105",
+          "leon_del_norte",
+          "casco_oculto"
+        ],
+        "acciones": [
+          {
+            "nombre": "Obús de 105",
+            "dano": 7,
+            "penetracion": 1,
+            "alcance": [
+              2,
+              4
+            ]
+          },
+          {
+            "nombre": "El león del norte",
+            "escudo": 2
+          }
+        ]
+      }
+    ],
+    "apoyo_aereo": "aereo_saab17"
   }
 }

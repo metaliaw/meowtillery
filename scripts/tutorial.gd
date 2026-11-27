@@ -15,7 +15,7 @@ const SEGUNDOS_HABLANDO := 1.6
 
 const PAGINAS := [
 	{
-		"texto": "¡Hola! Soy Muffy y hoy soy tu instructora. Las tripulaciones son gatos y los tanques son de verdad. Primero eliges batallón: británicos, que no pelean sin té; soviéticos, que atacan todos juntos; estadounidenses, que reparan todo; o italianos, que esperan camuflados y emboscan. Son peleas de 3 contra 3.",
+		"texto": "¡Hola! Soy Muffy y hoy soy tu instructora. Las tripulaciones son gatos y los tanques son de verdad. Primero eliges batallón: británicos, que no pelean sin té; soviéticos, que atacan todos juntos; estadounidenses, que reparan todo; italianos, que esperan camuflados y emboscan; finlandeses, que rodean al enemigo y no se rinden; o suecos, que son neutrales... hasta que se enojan. Son peleas de 3 contra 3.",
 		"imagenes": ["res://assets/centurion.png", "res://assets/churchill.png", "res://assets/is2.png", "res://assets/t34_85.png"],
 		"escala": 2,
 	},
@@ -56,7 +56,7 @@ const PAGINAS := [
 		"anim": "angry",
 	},
 	{
-		"texto": "Cuando no te quede nada por hacer, pulsa Terminar turno. ¡Derrota a todos los enemigos para ganar! Cada tanque que derribes te deja elegir una de sus cartas de botín, y lo que no uses se guarda en tu Arsenal. En Veterano y As puedes pedir un avión una vez por batalla; en As el enemigo también: si ves una mira roja, ¡sal de esa casilla! En el turno 3 se tira el dado del frente: puede llover, haber niebla o llegar pescado para todos. Y tranquilo: si un tanque cae, su gato siempre salta y escapa a salvo. ¿Lista la tripulación?",
+		"texto": "Cuando no te quede nada por hacer, pulsa Terminar turno. ¡Derrota a todos los enemigos para ganar! Cada tanque que derribes te deja elegir una de sus cartas de botín, y lo que no uses se guarda en tu Arsenal. En Veterano y As puedes pedir un avión una vez por batalla; en As el enemigo también: si ves una mira roja, ¡sal de esa casilla! En el turno 3 se tira el dado del frente: puede llover, haber niebla o llegar pescado para todos. En el turno 5 aparece un Chaffee perdido con el mapa al revés y se une al bando que va perdiendo. Y tranquilo: si un tanque cae, su gato siempre salta y escapa a salvo. ¿Lista la tripulación?",
 		"anim": "happy",
 	},
 ]

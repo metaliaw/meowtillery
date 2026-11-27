@@ -44,7 +44,7 @@ func _init(color_acento: Color) -> void:
 	nombres.add_theme_constant_override("separation", 0)
 	cabecera.add_child(nombres)
 	_nombre = _etiqueta(nombres, 19, color_acento, false)
-	_tanque = _etiqueta(nombres, 13, Estilo.APAGADO, false)
+	_tanque = _etiqueta(nombres, 15, Estilo.APAGADO, false)
 
 	var medio := HBoxContainer.new()
 	medio.add_theme_constant_override("separation", 10)
@@ -57,10 +57,10 @@ func _init(color_acento: Color) -> void:
 	medio.add_child(derecha)
 	_barras = Barras.new()
 	derecha.add_child(_barras)
-	_terreno = _etiqueta(derecha, 13, Estilo.PAPEL)
+	_terreno = _etiqueta(derecha, 15, Estilo.PAPEL)
 
-	_mania = _etiqueta(caja, 13, Color(1, 1, 1, 0.85))
-	_extra = _etiqueta(caja, 14, color_acento)
+	_mania = _etiqueta(caja, 15, Color(1, 1, 1, 0.85))
+	_extra = _etiqueta(caja, 15, color_acento)
 
 
 func _etiqueta(padre: Control, tam: int, color: Color, varias_lineas: bool = true) -> Label:
@@ -197,7 +197,7 @@ class Barras extends Control:
 		var texto_moral := tr("¡PÁNICO!") if panico else "%d/%d" % [moral, moral_max]
 		_barra(fuente, 21, tr("Moral"), float(moral) / moral_max, Color("e84a5f") if panico else Color("ffd166"),
 			texto_moral, ancho_barra)
-		draw_string(fuente, Vector2(0, 54), tr("Mover"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Estilo.PAPEL)
+		draw_string(fuente, Vector2(0, 54), tr("Mover"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Estilo.PAPEL)
 		for i in mov_max:
 			var centro := Vector2(58 + i * 14, 49)
 			if i < mov:
@@ -208,12 +208,12 @@ class Barras extends Control:
 			var e := Vector2(size.x - 40, 46)
 			draw_colored_polygon(PackedVector2Array([e + Vector2(-7, -8), e + Vector2(7, -8), e + Vector2(7, 1),
 				e + Vector2(0, 9), e + Vector2(-7, 1)]), Color("8ad0ff"))
-			draw_string(fuente, e + Vector2(10, 5), "+%d" % escudo, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("8ad0ff"))
+			draw_string(fuente, e + Vector2(10, 5), "+%d" % escudo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("8ad0ff"))
 
 	func _barra(fuente: Font, y: float, nombre: String, fraccion: float, color: Color, texto: String, ancho: float) -> void:
-		draw_string(fuente, Vector2(0, y + 12), nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Estilo.PAPEL)
+		draw_string(fuente, Vector2(0, y + 12), nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Estilo.PAPEL)
 		var r := Rect2(Vector2(52, y + 2), Vector2(ancho, 12))
 		draw_rect(r, Color(0, 0, 0, 0.55))
 		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fraccion, 0.0, 1.0), r.size.y)), color)
 		draw_rect(r, Estilo.TINTA, false, 2.0)
-		draw_string(fuente, Vector2(r.end.x + 6, y + 12), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Estilo.PAPEL)
+		draw_string(fuente, Vector2(r.end.x + 6, y + 12), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Estilo.PAPEL)

@@ -316,7 +316,7 @@ func _boton_botin(i_botin: int) -> Button:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_font_size_override("font_size", 15)
 	b.add_theme_stylebox_override("normal", Estilo.caja(Color("fff1c2"), Color("c8961e"), 3))
 	b.add_theme_stylebox_override("hover", Estilo.caja(Color("fff8dc"), Color("e0a82a"), 3))
 	var motivo := combate.motivo_botin(i_botin, actor_sel, objetivo_sel)
@@ -517,7 +517,7 @@ func _refrescar() -> void:
 		# Con muchas cartas (botín incluido) la letra se achica para que la fila no crezca.
 		if _mano.get_child_count() > 5:
 			for carta in _mano.get_children():
-				(carta as Button).add_theme_font_size_override("font_size", 12)
+				(carta as Button).add_theme_font_size_override("font_size", 15)
 	_ocultar_prevision()
 	_refrescar_captura()
 
@@ -578,7 +578,7 @@ func _celdas_a_tiro(actor: Dictionary) -> Dictionary:
 			for x in combate.mapa.ancho:
 				var celda := Vector2i(x, y)
 				var dist: int = Mapa.distancia(actor["pos"], celda)
-				var alc: Array = combate.alcance_de(c)
+				var alc: Array = combate.alcance_de(c, actor)
 				if dist >= alc[0] and dist <= alc[1] and combate.ve_a(c, actor["pos"], celda):
 					res[celda] = true
 	return res
@@ -598,7 +598,7 @@ func _boton_carta(id: String) -> Button:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_font_size_override("font_size", 15)
 	var motivo := combate.motivo_uso(id, actor_sel, objetivo_sel)
 	b.disabled = motivo != ""
 	b.set_meta("sonido", "carta")

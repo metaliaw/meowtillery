@@ -1,8 +1,9 @@
 """Genera las hojas de sprites de los gatos tanquistas, con la misma base que Muchi.
 
 Usa muchi.py y pixlib.py (copiados del proyecto de Muchi, mismo autor) y cambia
-solo el pelaje, los ojos y el gorro: boina para el batallón británico y casco
-acolchado de tanquista (shlemofon) para el soviético.
+solo el pelaje, los ojos y el gorro: boina para el batallón británico, casco
+acolchado de tanquista (shlemofon) para el soviético, gorro de piel para el
+finlandés y casco de cuero con gafas para el sueco.
 
 Cada hoja tiene el mismo formato que la de Muchi (cuadros de 32x32; filas idle,
 talk, happy, alert, angry), así que scripts/muchi.gd las anima igual.
@@ -64,6 +65,28 @@ GORROS = {
         "luz": {4: (10, 13), 5: (8, 10)},
         "insignia": [(7, c) for c in range(6, 26)] + [(8, c) for c in range(5, 27)],  # rollo acolchado
     },
+    # Gorro de piel finlandés (turkislakki): copa redonda de piel gris clara con las orejeras
+    # bajadas por el frío. La piel tiene pelitos más oscuros. Sin insignias.
+    "turkislakki": {
+        "colores": {"G": (190, 186, 176), "H": (226, 222, 212), "X": (148, 142, 132)},
+        "forma": {2: (11, 20), 3: (9, 22), 4: (7, 24), 5: (6, 25), 6: (5, 26), 7: (5, 26), 8: (4, 27),
+                  9: [(4, 7), (24, 27)], 10: [(4, 7), (24, 27)], 11: [(4, 7), (24, 27)],
+                  12: [(4, 6), (25, 27)], 13: [(5, 6), (25, 26)]},
+        "luz": {3: (11, 14), 4: (9, 11)},
+        "insignia": [(7, c) for c in range(6, 26, 3)] + [(8, c) for c in range(5, 27, 3)]
+                    + [(r, c) for r in (10, 12) for c in (5, 26)],
+    },
+    # Casco de tanquista sueco: cuero gris azulado acolchado, con rollos y las gafas subidas.
+    "pansarhuva": {
+        "colores": {"G": (74, 84, 100), "H": (108, 120, 138), "X": (52, 60, 72)},
+        "forma": {3: (11, 20), 4: (9, 22), 5: (7, 24), 6: (6, 25), 7: (6, 25), 8: (5, 26),
+                  9: [(4, 6), (25, 27)], 10: [(4, 6), (25, 27)], 11: [(4, 6), (25, 27)], 12: [(5, 6), (25, 26)]},
+        "luz": {4: (10, 13)},
+        "insignia": [(r, c) for r in range(4, 9) for c in (12, 19)],  # rollos acolchados
+        "gafas": {"marco": {5: [(8, 13), (18, 23)], 6: [(8, 8), (13, 13), (18, 18), (23, 23)],
+                            7: [(8, 13), (14, 17), (18, 23)]},
+                  "vidrio": {6: [(9, 12), (19, 22)]}},
+    },
     # Gorra de plato de oficial instructora: copa caqui, cinta oscura, visera negra e insignia dorada.
     "gorra": {
         "colores": {"G": (128, 112, 74), "H": (164, 146, 100), "X": (236, 196, 80)},
@@ -92,11 +115,22 @@ PELAJES = {
     "soriano_cacao": {"O": (132, 96, 70), "L": (176, 140, 104), "D": (78, 52, 36)},
     "soriano_crema": {"O": (226, 194, 146), "L": (246, 224, 186), "D": (170, 124, 76)},
     "soriano_plata": {"O": (170, 170, 164), "L": (206, 206, 200), "D": (86, 86, 90)},
+    # Finlandeses (kotikissa): Pulla dorado como el pan dulce de cardamomo, Salmiakki negro
+    # como el regaliz salado y Karhu pardo como un oso.
+    "pulla": {"O": (214, 170, 110), "L": (238, 204, 150), "D": (170, 124, 70)},
+    "salmiakki": {"O": (52, 50, 58), "L": (84, 82, 92), "D": (36, 34, 40)},
+    "pardo_oso": {"O": (120, 86, 60), "L": (160, 122, 90), "D": (82, 56, 38)},
+    # Suecos (svensk huskatt): canela, gris atigrado y amarillo azafrán.
+    "canela": {"O": (176, 112, 66), "L": (210, 150, 100), "D": (120, 70, 38)},
+    "gris_atigrado": {"O": (140, 136, 128), "L": (176, 172, 164), "D": (88, 84, 80)},
+    "azafran": {"O": (232, 176, 64), "L": (248, 208, 112), "D": (196, 134, 34)},
+    # Bagel, el del Chaffee perdido: Maine Coon crema.
+    "coon_crema": {"O": (214, 190, 150), "L": (236, 216, 182), "D": (168, 136, 96)},
     # Gris y blanco de pelo largo, como la gata Michi (sin rayas atigradas).
     "gris_blanco": {"O": (122, 128, 140), "L": (154, 160, 172), "D": (110, 116, 128)},
 }
 OJOS = {"cobre": (112, 58, 30), "verde": (36, 96, 64), "oscuro": (58, 26, 54), "ambar": (150, 104, 20),
-        "verde_claro": (70, 150, 110)}
+        "verde_claro": (70, 150, 110), "azul": (60, 110, 170)}
 
 # Michi: franja blanca que baja por la frente hasta la nariz, mejillas blancas y
 # mechones de pelo largo a los costados de la cara.
@@ -127,6 +161,13 @@ GATOS = {
     "tiramisu": ("soriano_cacao", "ambar", "casco_carrista", [], "normal"),
     "cannoli": ("soriano_crema", "verde", "casco_carrista", [], "normal"),
     "panettone": ("soriano_plata", "cobre", "casco_carrista", [(12, 13, 18, "W"), (13, 12, 19, "W")], "normal"),
+    "pulla": ("pulla", "azul", "turkislakki", [], "normal"),
+    "salmiakki": ("salmiakki", "ambar", "turkislakki", [(12, 13, 18, "W"), (13, 12, 19, "W")], "normal"),
+    "karhu": ("pardo_oso", "verde", "turkislakki", [], "normal"),
+    "kanelbulle": ("canela", "verde", "pansarhuva", [], "normal"),
+    "kottbulle": ("gris_atigrado", "azul", "pansarhuva", [], "normal"),
+    "lussekatt": ("azafran", "cobre", "pansarhuva", [], "normal"),
+    "bagel": ("coon_crema", "ambar", "casco_m1", MARCAS_MELENA, "normal"),
 }
 
 

@@ -58,26 +58,32 @@ func _initialize() -> void:
 
 func _simular_campanas() -> void:
 	print("batallón       batalla  mapa      dificultad  rival            gana (sin medallas / con)")
+	var solo: Array = Array(OS.get_cmdline_user_args()).filter(func(x): return x.begins_with("--solo="))
 	for jugador in PartidaScript.RIVALES_CAMPANA:
+		# --solo=finlandes: solo la campaña de ese batallón.
+		if not solo.is_empty() and solo[0].substr(7) != jugador:
+			continue
 		for n in PartidaScript.CAMPANA.size():
 			var paso: Dictionary = PartidaScript.CAMPANA[n]
 			var rival: String = PartidaScript.RIVALES_CAMPANA[jugador][n]
 			var medallas := {}
 			for u in PartidaScript.batallones()[jugador]["unidades"]:
 				medallas[u["id"]] = n
-			var sin := _ganadas(jugador, rival, paso["dificultad"], paso["mapa"], {})
-			var con := _ganadas(jugador, rival, paso["dificultad"], paso["mapa"], medallas)
+			var chaffee: bool = n >= PartidaScript.CAMPANA_CHAFFEE_DESDE
+			var sin := _ganadas(jugador, rival, paso["dificultad"], paso["mapa"], {}, chaffee)
+			var con := _ganadas(jugador, rival, paso["dificultad"], paso["mapa"], medallas, chaffee)
 			print("%-14s %d        %-9s %-11s %-16s %3d%% / %3d%%" % [jugador, n + 1,
 				paso["mapa"].get_file().get_basename(), paso["dificultad"], rival, sin, con])
 
 
-func _ganadas(jugador: String, rival: String, dif: String, mapa: String, medallas: Dictionary) -> int:
+func _ganadas(jugador: String, rival: String, dif: String, mapa: String, medallas: Dictionary,
+		chaffee: bool = true) -> int:
 	var bot := Bot.new()
 	bot.rng.seed = 1234
 	var ganadas := 0
 	for semilla in BATALLAS:
 		var c := Combate.new()
-		PartidaScript.iniciar_combate(c, jugador, rival, semilla, false, dif, mapa, medallas)
+		PartidaScript.iniciar_combate(c, jugador, rival, semilla, false, dif, mapa, medallas, chaffee)
 		while c.estado == "jugando" and c.turno <= TURNOS_MAX:
 			bot.jugar_turno(c)
 		if c.estado == "victoria":

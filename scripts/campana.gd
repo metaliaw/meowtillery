@@ -80,9 +80,12 @@ func _pantalla_inicio() -> void:
 		tr("Cada gato que sobrevive a una victoria gana una medalla (+%d de vida para el resto de la campaña),\n") % Partida.VIDA_POR_MEDALLA +
 		tr("y después de cada victoria eliges una carta para tu Arsenal. Si pierdes, reintentas esa batalla.")))
 	_contenido.add_child(_texto(tr("Elige tu batallón:"), 20, Estilo.ACENTO))
-	var fila := _fila_centrada()
+	# De a 3 por fila: con 6 batallones no caben todos en una.
 	var batallones: Dictionary = Partida.batallones()
+	var fila: HBoxContainer
 	for id in batallones:
+		if fila == null or fila.get_child_count() == 3:
+			fila = _fila_centrada()
 		fila.add_child(_boton(batallones[id]["nombre"], func():
 			Partida.empezar_campana(id)
 			_refrescar()))
@@ -131,7 +134,7 @@ func _pantalla_progreso() -> void:
 		panel.add_theme_stylebox_override("panel", Estilo.caja(color, Estilo.TINTA, 3 if i == n else 2))
 		panel.custom_minimum_size = Vector2(168, 0)
 		var t := Estilo.texto_en_papel(tr("%d. %s\n%s\nvs %s\n%s") % [i + 1, mapa.get("nombre", tr("Mapa")),
-			tr(NOMBRES_DIFICULTAD[paso["dificultad"]]), rival_nombre, estado], 14)
+			tr(NOMBRES_DIFICULTAD[paso["dificultad"]]), rival_nombre, estado], 15)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		panel.add_child(t)
 		fila.add_child(panel)
@@ -185,7 +188,7 @@ func _fila_arsenal() -> HBoxContainer:
 		b.toggle_mode = true
 		b.button_pressed = Partida.llevar.has(i)
 		b.custom_minimum_size = Vector2(0, 40)
-		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_stylebox_override("normal", Estilo.caja(Color("fff1c2"), Color("c8961e"), 3))
 		b.add_theme_stylebox_override("pressed", Estilo.caja(Color("ffd166"), Estilo.TINTA, 3))
 		b.toggled.connect(func(_activo: bool):

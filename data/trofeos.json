@@ -10,11 +10,14 @@
   {"id": "a_la_orden", "nombre": "¡A la orden, teniente!", "texto": "Cumple una orden de la Teniente Michi."},
   {"id": "banquete", "nombre": "Banquete", "texto": "Saca un 6 en el dado del frente: ¡pescado para todos!"},
   {"id": "pisando_huevos", "nombre": "Pisando huevos", "texto": "Pasa por un campo minado y gana sin que te explote ninguna mina."},
+  {"id": "chaffee_amigo", "nombre": "Un amigo perdido", "texto": "Gana una batalla en la que el Chaffee perdido se unió a ti."},
   {"id": "as_de_ases", "nombre": "As de ases", "texto": "Gana una batalla en dificultad As."},
-  {"id": "gira_mundial", "nombre": "Gira mundial", "texto": "Gana al menos una batalla con cada uno de los 4 batallones."},
+  {"id": "gira_mundial", "nombre": "Gira mundial", "texto": "Gana al menos una batalla con cada batallón."},
   {"id": "campana_britanico", "nombre": "Campaña británica", "texto": "Termina la campaña con los británicos."},
   {"id": "campana_sovietico", "nombre": "Campaña soviética", "texto": "Termina la campaña con los soviéticos."},
   {"id": "campana_estadounidense", "nombre": "Campaña estadounidense", "texto": "Termina la campaña con los estadounidenses."},
   {"id": "campana_italiano", "nombre": "Campaña italiana", "texto": "Termina la campaña con los italianos."},
+  {"id": "campana_finlandes", "nombre": "Campaña finlandesa", "texto": "Termina la campaña con los finlandeses."},
+  {"id": "campana_sueco", "nombre": "Campaña sueca", "texto": "Termina la campaña con los suecos."},
   {"id": "gato_de_biblioteca", "nombre": "Gato de biblioteca", "texto": "Mira todas las fichas técnicas."}
 ]

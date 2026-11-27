@@ -1,5 +1,6 @@
 extends Control
-## Elegir batallón: una carta grande por batallón con su lema, sus gatos y sus manías.
+## Elegir batallón: una pestaña por batallón y, abajo, la carta grande del elegido con su
+## lema, sus gatos, sus manías y sus cartas (con 6 batallones ya no caben todos en fila).
 
 const Estilo := preload("res://scripts/estilo.gd")
 const Datos := preload("res://scripts/datos.gd")
@@ -7,11 +8,13 @@ const Gato := preload("res://scripts/gato_animado.gd")
 
 const ESCENA_COMBATE := "res://scenes/combate.tscn"
 const ESCENA_MENU := "res://scenes/menu.tscn"
-const ANCHO_CARTA := 300
+const ANCHO_CARTA := 1180
+const ANCHO_GATO := 370
 
 
 var _nombres_cartas := {}  # id -> nombre, para mostrar las cartas de cada gato
 var _arsenal: HBoxContainer
+var _detalle: Control  # donde va la carta del batallón elegido
 
 
 func _ready() -> void:
@@ -37,12 +40,34 @@ func _ready() -> void:
 	opciones.add_child(_selector_rival())
 	columna.add_child(opciones)
 
-	var cartas := HBoxContainer.new()
-	cartas.add_theme_constant_override("separation", 14)
-	columna.add_child(cartas)
+	# Pestañas: un botón por batallón, con su tanque más representativo.
+	var pestanas := HBoxContainer.new()
+	pestanas.alignment = BoxContainer.ALIGNMENT_CENTER
+	pestanas.add_theme_constant_override("separation", 8)
+	columna.add_child(pestanas)
+	_detalle = CenterContainer.new()
+	columna.add_child(_detalle)
 	var batallones: Dictionary = Partida.batallones()
+	var grupo := ButtonGroup.new()
+	var inicial: String = Partida.jugador if batallones.has(Partida.jugador) else batallones.keys()[0]
 	for id in batallones:
-		cartas.add_child(_carta(id, batallones[id]))
+		var b := Button.new()
+		b.text = batallones[id]["nombre_corto"]
+		b.icon = load(batallones[id]["unidades"][0]["sprite"])
+		b.expand_icon = false
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.toggle_mode = true
+		b.button_group = grupo
+		b.custom_minimum_size = Vector2(186, 0)
+		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_stylebox_override("pressed", Estilo.caja(Color(batallones[id]["color"]), Estilo.TINTA, 4))
+		b.button_pressed = id == inicial
+		b.toggled.connect(func(activo: bool):
+			if activo:
+				_mostrar_batallon(id))
+		pestanas.add_child(b)
+	_mostrar_batallon(inicial)
 
 	# Abajo: Volver y el Arsenal (cartas de botín guardadas para llevar a la batalla).
 	var pie := HBoxContainer.new()
@@ -58,6 +83,13 @@ func _ready() -> void:
 	_arsenal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pie.add_child(_arsenal)
 	_refrescar_arsenal()
+
+
+func _mostrar_batallon(id: String) -> void:
+	for hijo in _detalle.get_children():
+		_detalle.remove_child(hijo)
+		hijo.queue_free()
+	_detalle.add_child(_carta(id, Partida.batallones()[id]))
 
 
 ## Fila del Arsenal: cada carta guardada es un botón que se marca para llevarla (hasta 2).
@@ -79,7 +111,7 @@ func _refrescar_arsenal() -> void:
 		b.toggle_mode = true
 		b.button_pressed = Partida.llevar.has(i)
 		b.custom_minimum_size = Vector2(0, 40)
-		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_stylebox_override("normal", Estilo.caja(Color("fff1c2"), Color("c8961e"), 3))
 		b.add_theme_stylebox_override("pressed", Estilo.caja(Color("ffd166"), Estilo.TINTA, 3))
 		b.toggled.connect(func(_activo: bool):
@@ -109,7 +141,7 @@ func _selector_rival() -> Control:
 		b.toggle_mode = true
 		b.button_group = grupo
 		b.custom_minimum_size = Vector2(0, 30)
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 15)
 		b.button_pressed = id == Partida.rival_elegido
 		b.toggled.connect(func(activo: bool):
 			if activo:
@@ -133,7 +165,7 @@ func _fila_mapas() -> Control:
 		b.toggle_mode = true
 		b.button_group = grupo
 		b.custom_minimum_size = Vector2(0, 30)
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 15)
 		b.button_pressed = nombre == Partida.mapa_elegido
 		b.toggled.connect(func(activo: bool):
 			if activo:
@@ -156,7 +188,7 @@ func _selector_dificultad() -> Control:
 	var explicacion := Label.new()
 	explicacion.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	explicacion.add_theme_color_override("font_color", Estilo.ACENTO)
-	explicacion.add_theme_font_size_override("font_size", 13)
+	explicacion.add_theme_font_size_override("font_size", 15)
 	explicacion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explicacion.custom_minimum_size = Vector2(470, 0)  # que el texto largo no ensanche la pantalla
 	var grupo := ButtonGroup.new()
@@ -188,19 +220,30 @@ func _carta(id: String, b: Dictionary) -> Control:
 	var titulo := Estilo.texto_en_papel(b["nombre"], 22)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(titulo)
-	var lema := Estilo.texto_en_papel("«%s»" % b["lema"], 14)
+	var lema := Estilo.texto_en_papel("«%s»" % b["lema"], 15)
 	lema.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(lema)
-	# Con 4 batallones no entra la descripción: queda al pasar el mouse sobre la carta.
-	panel.tooltip_text = b["descripcion"]
+	var descripcion := Estilo.texto_en_papel(b["descripcion"], 13)
+	descripcion.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caja.add_child(descripcion)
 
+	# Los tres gatos lado a lado, cada uno con su tanque, su manía y sus cartas.
+	var tripulacion := HBoxContainer.new()
+	tripulacion.alignment = BoxContainer.ALIGNMENT_CENTER
+	tripulacion.add_theme_constant_override("separation", 14)
+	caja.add_child(tripulacion)
 	var gatos: Array[Gato] = []
 	for u in b["unidades"]:
 		var fila := HBoxContainer.new()
-		fila.add_theme_constant_override("separation", 10)
+		fila.add_theme_constant_override("separation", 8)
+		fila.custom_minimum_size = Vector2(ANCHO_GATO, 0)
+		var retrato := VBoxContainer.new()
+		retrato.add_theme_constant_override("separation", 0)
 		var gato := Gato.new(2, load(u["gato"]))
 		gatos.append(gato)
-		fila.add_child(gato)
+		retrato.add_child(gato)
+		retrato.add_child(Estilo.imagen(u["sprite"], 1))
+		fila.add_child(retrato)
 		var datos := VBoxContainer.new()
 		datos.add_theme_constant_override("separation", 0)
 		datos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -212,11 +255,12 @@ func _carta(id: String, b: Dictionary) -> Control:
 			cartas_gato.add_theme_color_override("font_color", Color("3b6fb0"))
 			datos.add_child(cartas_gato)
 		fila.add_child(datos)
-		caja.add_child(fila)
+		tripulacion.add_child(fila)
 
 	var elegir := Button.new()
 	elegir.text = tr("Jugar con este batallón")
-	elegir.custom_minimum_size = Vector2(0, 48)
+	elegir.custom_minimum_size = Vector2(360, 46)
+	elegir.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	elegir.pressed.connect(func():
 		Partida.preparar_partida_libre()
 		Partida.elegir(id)

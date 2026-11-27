@@ -58,6 +58,11 @@ const RIESGO_POR_AMENAZA := 3.0
 const DANO_MINA := 5
 const MINA_EXPLOTA_HASTA := 2
 const TURNO_DADO := 3
+## Evento del Chaffee perdido: al empezar este turno llega un M24 Chaffee (data/chaffee.json)
+## y se une al bando con menos tanques en pie (al tuyo si hay empate, y siempre en Recluta).
+const TURNO_CHAFFEE := 5
+## Manía "sisu": con esta fracción de la vida o menos, no pierde moral por golpes y pega +1.
+const FRACCION_SISU := 1.0 / 3.0
 const ALCANCE_NIEBLA := 2
 const EVENTOS_FRENTE := {
 	1: {"id": "lluvia", "nombre": "Lluvia", "texto": "Barro por todas partes: todos se mueven 1 casilla menos este turno."},
@@ -127,9 +132,14 @@ var forzar_mina := 0
 ## Minas por las que pasaron tus tanques y cuántas les explotaron (trofeo "Pisando huevos").
 var minas_pisadas := 0
 var minas_explotadas := 0
+## Chaffee perdido: definición de la unidad (vacío = no hay evento en esta batalla) y a qué
+## bando se unió ("" = todavía no llegó).
+var chaffee: Dictionary = {}
+var chaffee_bando := ""
 ## Rng aparte para el dado, así no cambia el resto de la partida de una semilla.
 var _rng_dado := RandomNumberGenerator.new()
 var _spawns_aliados: Array = []
+var _spawns_enemigos: Array = []
 ## Quién está atacando ahora (para los trofeos): el tanque propio, o {"aereo": true}.
 var _atacante: Dictionary = {}
 
@@ -147,6 +157,8 @@ func iniciar(def_mapa: Dictionary, def_aliados: Array, def_enemigos: Array, def_
 	mapa = Mapa.new()
 	mapa.cargar(def_mapa)
 	_spawns_aliados = def_mapa["aliados"].map(func(par): return _celda(par))
+	_spawns_enemigos = def_mapa["enemigos"].map(func(par): return _celda(par))
+	chaffee_bando = ""
 	refuerzo_usado = false
 	aereo_usado = false
 	aereo_rival_usado = false
@@ -208,7 +220,7 @@ func casillas_de_movimiento(u: Dictionary, presupuesto: int) -> Dictionary:
 	for r in rivales:
 		if vivo(r):
 			bloqueadas[r["pos"]] = true
-	var opciones := mapa.alcanzables(u["pos"], presupuesto, bloqueadas, _tope_coste(u))
+	var opciones := mapa.alcanzables(u["pos"], presupuesto, bloqueadas, _tope_coste(u), _rebaja_coste(u))
 	for otro in aliados + enemigos:
 		if vivo(otro) and otro["pos"] != u["pos"]:
 			opciones.erase(otro["pos"])
@@ -345,7 +357,7 @@ func _motivo_comun(c: Dictionary, actor: Dictionary, i_objetivo: int) -> String:
 		if not hay_objetivo:
 			return tr("Elige un enemigo en pie.")
 		var dist := Mapa.distancia(actor["pos"], enemigos[i_objetivo]["pos"])
-		var alc: Array = alcance_de(c)
+		var alc: Array = alcance_de(c, actor)
 		if evento_activo("niebla") and dist > ALCANCE_NIEBLA:
 			return tr("Hay niebla: este turno no se ve a más de %d casillas.") % ALCANCE_NIEBLA
 		if dist < alc[0] or dist > alc[1]:
@@ -373,7 +385,16 @@ func probabilidad_acierto(actor: Dictionary, objetivo: Dictionary) -> float:
 ## Cobertura de `u` donde está: la del terreno más su perfil bajo (el Semovente, sin
 ## torreta, es tan bajo que siempre tiene +1).
 func cobertura_de(u: Dictionary) -> int:
-	return mapa.cobertura(u["pos"]) + int(u.get("perfil_bajo", 0)) + _esquiva(u)
+	return mapa.cobertura(u["pos"]) + _perfil(u)
+
+
+## Cobertura que no depende del terreno: perfil bajo (Semovente), esquiva (Hellcat) y la
+## manía "bajito" (el StuG, quieto, es difícil de ver).
+func _perfil(u: Dictionary) -> int:
+	var extra := int(u.get("perfil_bajo", 0)) + _esquiva(u)
+	if u.get("mania") == "bajito" and not u.get("se_movio", false):
+		extra += 1
+	return extra
 
 
 ## Manía "velocista" (el Hellcat): si en su turno se movió PASOS_PARA_ESQUIVAR casillas o
@@ -387,7 +408,7 @@ func _esquiva(u: Dictionary) -> int:
 ## Cobertura de `u` contra este ataque (la artillería ignora la del terreno, no el perfil).
 func _cobertura_para(c: Dictionary, u: Dictionary) -> int:
 	var terreno := 0 if c.get("ignora_cobertura", false) else mapa.cobertura(u["pos"])
-	return terreno + int(u.get("perfil_bajo", 0)) + _esquiva(u)
+	return terreno + _perfil(u)
 
 
 ## Repara vida (sin pasar del máximo) y lo avisa con un texto verde.
@@ -422,6 +443,40 @@ func _llamar_refuerzo() -> void:
 	aliados.append(u)
 	_anotar(tr("¡Refuerzos! Llega %s en su %s.") % [u["nombre"], u.get("inspirado_en", "tanque")])
 	_avisar(u, tr("¡Refuerzos!"), "moral")
+
+
+## Evento del Chaffee perdido (ver TURNO_CHAFFEE): llega por el borde del bando al que se une.
+func _llegar_chaffee() -> void:
+	if chaffee.is_empty() or chaffee_bando != "" or turno != TURNO_CHAFFEE or estado != "jugando":
+		return
+	var mios := aliados.filter(func(x): return vivo(x)).size()
+	var suyos := enemigos.filter(func(x): return vivo(x)).size()
+	var bando := "enemigo" if suyos < mios and not dificultad.get("dado_amable", false) else "aliado"
+	var candidatas: Array = (_spawns_aliados if bando == "aliado" else _spawns_enemigos).duplicate()
+	for y in mapa.alto:
+		for x in 2:
+			candidatas.append(Vector2i(x if bando == "aliado" else mapa.ancho - 1 - x, y))
+	var libre := Vector2i(-1, -1)
+	for celda in candidatas:
+		if mapa.transitable(celda) and unidad_en(celda).is_empty():
+			libre = celda
+			break
+	if libre == Vector2i(-1, -1):
+		return
+	chaffee_bando = bando
+	var lista: Array = aliados if bando == "aliado" else enemigos
+	var u := _crear_unidad(chaffee, bando, libre, Vector2i.RIGHT if bando == "aliado" else Vector2i.LEFT)
+	u["clave"] = ("a%d" if bando == "aliado" else "e%d") % lista.size()
+	lista.append(u)
+	var texto: String
+	if bando == "aliado":
+		texto = tr("Un M24 Chaffee se perdió con el mapa al revés... ¡y se une a tu pelotón!")
+	else:
+		texto = tr("Un M24 Chaffee se perdió con el mapa al revés... ¡y se une al rival, que iba perdiendo!")
+	_anotar(tr("¡Llegó el Chaffee perdido! %s") % texto)
+	accion.emit({"tipo": "cartel", "clave": u["clave"], "nombre": tr("¡Llegó el Chaffee perdido!"), "texto": texto,
+		"sprite": u.get("sprite", ""), "bando": bando})
+	evento.emit("refuerzo")
 
 
 ## Al derribar un enemigo con cartas propias, queda pendiente elegir una de ellas como botín.
@@ -548,6 +603,9 @@ func _aplicar(id: String, i_actor: int, i_objetivo: int) -> void:
 					var e: Dictionary = enemigos[vecino["indice"]]
 					golpear(e, salpicadura, 0, lado_de_impacto(e, actor["pos"]), _cobertura_para(c, e))
 		_atacante = {}
+		if actor.get("mania") == "retroceso" and actor["mov_restante"] > 0:
+			actor["mov_restante"] = 0
+			_anotar(tr("  ¡El retroceso sacude a %s! Ya no se mueve este turno.") % actor["nombre"])
 
 	var radio := int(c.get("radio", 0))
 	var receptores := aliados.filter(func(a): return vivo(a) and Mapa.distancia(a["pos"], actor["pos"]) <= radio)
@@ -615,6 +673,8 @@ static func calcular_impacto(u: Dictionary, dano: int, penetracion: int, lado: S
 	var efectivo := maxi(dano - reduccion, 1)
 	if u.get("mania") == "remachado" and efectivo >= GOLPE_QUE_SALTA_REMACHES:
 		efectivo += 1  # saltan los remaches
+	if u.get("mania") == "neutral" and not u.get("neutral_usado", false):
+		efectivo -= efectivo / 2  # el primer golpe de la batalla: la mitad (redondea hacia arriba)
 	var absorbido := mini(int(u["escudo"]), efectivo)
 	var al_casco := efectivo - absorbido
 	var casco_final := maxi(int(u["casco"]) - al_casco, 0)
@@ -625,6 +685,8 @@ static func calcular_impacto(u: Dictionary, dano: int, penetracion: int, lado: S
 		moral_perdida = 2
 	if u.get("mania") == "valiente":
 		moral_perdida = clampi(mini(moral_perdida, int(u["moral"]) - 1), 0, moral_perdida)
+	if con_sisu(u):
+		moral_perdida = 0
 	return {
 		"lado": lado, "dano": dano, "blindaje": blindaje, "cobertura": cobertura,
 		"penetracion": penetracion, "reduccion": reduccion, "absorbido": absorbido,
@@ -633,9 +695,19 @@ static func calcular_impacto(u: Dictionary, dano: int, penetracion: int, lado: S
 	}
 
 
+## Manía "sisu" (Karhu): con un tercio de la vida o menos se pone terco.
+static func con_sisu(u: Dictionary) -> bool:
+	return u.get("mania") == "sisu" and u["casco"] > 0 and float(u["casco"]) <= float(u["casco_max"]) * FRACCION_SISU
+
+
 ## Aplica un impacto y devuelve el daño que llegó al casco.
 func golpear(u: Dictionary, dano: int, penetracion: int, lado: String, cobertura: int = 0) -> int:
 	var i := calcular_impacto(u, dano, penetracion, lado, cobertura)
+	if u.get("mania") == "neutral" and not u.get("neutral_usado", false):
+		u["neutral_usado"] = true
+		_anotar(tr("  %s es neutral: el primer golpe le hace la mitad. ¡Ahora sí se enojó!") % u["nombre"])
+		_avisar(u, tr("¡Neutral!"), "escudo")
+	var sisu_antes := con_sisu(u)
 	var moral_antes: int = u["moral"]
 	u["escudo"] -= i["absorbido"]
 	u["casco"] = i["casco_final"]
@@ -668,6 +740,9 @@ func golpear(u: Dictionary, dano: int, penetracion: int, lado: String, cobertura
 	if salvado:
 		_avisar(u, tr("¡Salvado por los bigotes!"), "moral")
 		hazana.emit("por_los_bigotes")
+	if not sisu_antes and con_sisu(u):
+		_anotar(tr("  ¡%s saca su sisu! Ya no pierde moral por golpes y pega +1.") % u["nombre"])
+		_avisar(u, tr("¡Sisu!"), "moral")
 	return i["al_casco"]
 
 
@@ -727,6 +802,15 @@ func bonus_de_ataque(atacante: Dictionary, c: Dictionary, objetivo: Dictionary) 
 				break
 	if atacante.get("mania") == "emboscador" and not atacante.get("se_movio", false):
 		bonus += BONUS_EMBOSCADA
+	if con_sisu(atacante):
+		bonus += 1
+	# Motti: el blanco está rodeado si otro tanque tuyo está a 2 o menos de él.
+	var motti := int(c.get("bonus_motti", 0))
+	if motti > 0:
+		for otro in propios:
+			if not is_same(otro, atacante) and vivo(otro) and Mapa.distancia(otro["pos"], objetivo["pos"]) <= 2:
+				bonus += motti
+				break
 	var por_aliado := int(c.get("bonus_por_aliado", 0))
 	if por_aliado > 0:
 		for otro in propios:
@@ -835,7 +919,7 @@ func texto_intencion(u: Dictionary) -> String:
 	if a.get("reserva", false):
 		return tr("En reserva: este turno no actúa (solo actúan %d)") % acciones_max()
 	if a.has("dano"):
-		var alc: Array = alcance_de(a)
+		var alc: Array = alcance_de(a, u)
 		return tr("%s: %d daño, alcance %d-%d, al más cercano") % [a["nombre"], int(a["dano"]), alc[0], alc[1]]
 	if a.has("moral"):
 		return tr("%s: -%d moral a quien esté a %d o menos") % [a["nombre"], int(a["moral"]), int(a.get("radio", 99))]
@@ -851,16 +935,19 @@ func celdas_amenaza(e: Dictionary, alcance_max: int = 99) -> Dictionary:
 	var a: Dictionary = e["intencion"]
 	if not vivo(e) or not a.has("dano"):
 		return res
-	var alc: Array = alcance_de(a)
-	alc[1] = mini(alc[1], alcance_max)
-	if alc[1] < alc[0]:
-		return res
+	var base: Array = alcance_de(a)
 	for origen in casillas_de_movimiento(e, movimiento_de(e)):
+		# El artillero llega 1 más lejos si dispara sin moverse.
+		var alc: Array = base.duplicate()
+		if origen == e["pos"]:
+			alc = alcance_de(a, {"mania": e.get("mania"), "se_movio": false})
+		alc[1] = mini(alc[1], alcance_max)
 		for dy in range(-alc[1], alc[1] + 1):
 			for dx in range(-alc[1], alc[1] + 1):
 				var dist := absi(dx) + absi(dy)
 				var celda: Vector2i = origen + Vector2i(dx, dy)
-				if dist >= alc[0] and dist <= alc[1] and mapa.dentro(celda) and not res.has(celda) 						and ve_a(a, origen, celda):
+				if dist >= alc[0] and dist <= alc[1] and mapa.dentro(celda) and not res.has(celda) \
+					and ve_a(a, origen, celda):
 					res[celda] = true
 	return res
 
@@ -960,6 +1047,7 @@ func _iniciar_turno() -> void:
 			if u["recargas"][id] <= 0:
 				u["recargas"].erase(id)
 	_robar(CARTAS_POR_TURNO)
+	_llegar_chaffee()
 	_elegir_intenciones()
 	_anotar(tr("== Turno %d ==") % turno)
 	_tirar_dado()
@@ -1021,11 +1109,15 @@ func movimiento_de(u: Dictionary) -> int:
 
 
 ## Alcance de una carta o acción este turno (con niebla, nada pasa de ALCANCE_NIEBLA).
-func alcance_de(c: Dictionary) -> Array:
+## Con `actor`, cuenta su manía "artillero" (+1 de alcance si no se movió).
+func alcance_de(c: Dictionary, actor: Dictionary = {}) -> Array:
 	var alc: Array = c["alcance"]
+	var maximo: int = alc[1]
+	if actor.get("mania") == "artillero" and not actor.get("se_movio", false):
+		maximo += 1
 	if evento_activo("niebla"):
-		return [alc[0], mini(alc[1], ALCANCE_NIEBLA)]
-	return [alc[0], alc[1]]
+		maximo = mini(maximo, ALCANCE_NIEBLA)
+	return [alc[0], maximo]
 
 
 ## Manía "mandona" del oficial: elige un tanque que pueda disparar y le ordena atacar.
@@ -1322,10 +1414,10 @@ func _atacar_como_enemigo(e: Dictionary, a: Dictionary) -> void:
 	if plan.is_empty():
 		return
 	var objetivo: Dictionary = plan["objetivo"]
-	var alc: Array = alcance_de(a)
 	var mejor_celda: Vector2i = plan["celda"]
 	if mejor_celda != e["pos"]:
 		_mover_a(e, mejor_celda, opciones)
+	var alc: Array = alcance_de(a, e)
 	var dist_final := Mapa.distancia(e["pos"], objetivo["pos"])
 	if dist_final < alc[0] or dist_final > alc[1] or not ve_a(a, e["pos"], objetivo["pos"]) \
 			or not puede_apuntar(objetivo, e["pos"]):
@@ -1345,10 +1437,10 @@ func _plan_simple(e: Dictionary, a: Dictionary, opciones: Dictionary) -> Diction
 	var objetivo := _aliado_mas_cercano(e["pos"])
 	if objetivo.is_empty():
 		return {}
-	var alc: Array = alcance_de(a)
 	var mejor_celda: Vector2i = e["pos"]
 	var mejor_puntaje := -INF
 	for celda in opciones:
+		var alc: Array = alcance_de(a, {"mania": e.get("mania"), "se_movio": celda != e["pos"]})
 		var dist := Mapa.distancia(celda, objetivo["pos"])
 		var coste: int = opciones[celda][0]
 		var puntaje: float
@@ -1363,7 +1455,6 @@ func _plan_simple(e: Dictionary, a: Dictionary, opciones: Dictionary) -> Diction
 
 
 func _plan_listo(e: Dictionary, a: Dictionary, opciones: Dictionary) -> Dictionary:
-	var alc: Array = alcance_de(a)
 	var pen := int(a.get("penetracion", 0))
 	var original: Vector2i = e["pos"]
 	var mejor := {}
@@ -1374,6 +1465,7 @@ func _plan_listo(e: Dictionary, a: Dictionary, opciones: Dictionary) -> Dictiona
 		var riesgo := amenaza_aliada(celda) * RIESGO_POR_AMENAZA * cautela
 		e["pos"] = celda  # para que el bono de "camarada" mire desde la casilla candidata
 		e["se_movio"] = celda != original  # y el de "emboscador" sepa si se movió
+		var alc: Array = alcance_de(a, e)  # el "artillero" llega más lejos si no se mueve
 		var cerca := 1 << 20
 		for u in aliados:
 			if not vivo(u):
@@ -1466,13 +1558,18 @@ func _red_de_caminos(u: Dictionary) -> Dictionary:
 	for r in rivales:
 		if vivo(r):
 			bloqueadas[r["pos"]] = true
-	return mapa.alcanzables(u["pos"], 999, bloqueadas, _tope_coste(u))
+	return mapa.alcanzables(u["pos"], 999, bloqueadas, _tope_coste(u), _rebaja_coste(u))
 
 
 ## Manía "escaladora" (el Churchill trepaba cualquier terreno): toda casilla transitable
 ## le cuesta 1 de movimiento, como el llano.
 func _tope_coste(u: Dictionary) -> int:
 	return 1 if u.get("mania") == "escaladora" else 0
+
+
+## Manía "torsion" (las barras de torsión del L-60): el terreno caro le cuesta 1 menos.
+func _rebaja_coste(u: Dictionary) -> int:
+	return 1 if u.get("mania") == "torsion" else 0
 
 
 func _primer_vivo(lista: Array) -> int:
@@ -1514,6 +1611,8 @@ func _comprobar_fin() -> void:
 			hazana.emit("sin_bajas")
 		if minas_pisadas > 0 and minas_explotadas == 0:
 			hazana.emit("pisando_huevos")
+		if chaffee_bando == "aliado":
+			hazana.emit("chaffee_amigo")
 		if dificultad.get("nombre", "") == "As":
 			hazana.emit("as_de_ases")
 	elif _primer_vivo(aliados) < 0:

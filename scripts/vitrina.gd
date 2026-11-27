@@ -71,7 +71,7 @@ func _tarjeta(t: Dictionary, ganado: bool) -> Control:
 	fila.add_child(textos)
 	var nombre := Estilo.texto_en_papel(t["nombre"], 18)
 	textos.add_child(nombre)
-	var como := Estilo.texto_en_papel(t["texto"], 13)
+	var como := Estilo.texto_en_papel(t["texto"], 15)
 	como.add_theme_color_override("font_color", Color("4a4858") if ganado else Color("5b5d6b"))
 	textos.add_child(como)
 	if not ganado:

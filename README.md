@@ -10,9 +10,11 @@ A small pixel-art game made in Godot as a gift for a young tank fan: grid tactic
 style of *Fire Emblem*, where every action comes from a hand of cards like in *Slay the
 Spire*. Every tank is crewed by a cat with a quirk of its own, and every tank is a real one.
 
-- **4 battalions, 11 real tanks.** British (Centurion Mk 1, Sherman Firefly, Churchill
-  Mk VII), Soviet (IS-2, T-34-85), American (M4 Sherman, M18 Hellcat, M26 Pershing) and
-  Italian (M13/40, Semovente da 75/18, P26/40).
+- **6 battalions, 18 real tanks.** British (Centurion Mk 1, Sherman Firefly, Churchill
+  Mk VII), Soviet (IS-2, T-34-85), American (M4 Sherman, M18 Hellcat, M26 Pershing),
+  Italian (M13/40, Semovente da 75/18, P26/40), Finnish (BT-42, StuG III G, captured KV-1)
+  and Swedish (Strv m/42, Landsverk L-60, Sav m/43) — plus a lost M24 Chaffee that shows
+  up mid-battle and joins whoever is losing.
 - **Armor that matters.** Each tank has front, flank and rear armor; cards have damage and
   pierce. Flank them, use cover, keep line of sight, and watch your facing — the Semovente
   has no turret, so it has to turn to shoot.
@@ -82,7 +84,14 @@ godot --headless --path . -s tests/test_combate.gd
   cuero: blindaje delgado, pero emboscan. El *Semovente da 75/18* no tiene torreta: solo
   dispara a lo que tiene al frente, pero es tan bajo que siempre tiene +1 de cobertura.
   Cartas *Proyectil EP* (carga hueca: perfora 5 y nunca roza), *Camuflaje* (no le
-  disparan desde 3 o más hasta que se mueva o dispare), *Espresso* y *¡Avanti!*).
+  disparan desde 3 o más hasta que se mueva o dispare), *Espresso* y *¡Avanti!*),
+  **finlandés** (gatos con gorro de piel: BT-42 con obús de 114, StuG III «Sturmi» sin
+  torreta y un KV-1 capturado; cartas *Motti* (+4 si otro tanque tuyo está a 2 del
+  blanco), *Talvisota* (+3 de escudo a todos) y *Sauna*) y **sueco** (casco de cuero con
+  gafas: Strv m/42, L-60 y Sav m/43; cartas *Fika* (+1 energía y moral, se sienta a tomar
+  café), *Primo Victoria* (una vez por batalla, 11 de daño) y *El león del norte*). Los
+  nombres *Talvisota*, *Primo Victoria* y *El león del norte* son un guiño a Sabaton, la
+  banda sueca de metal que canta historia militar (solo los títulos, sin letras).
   Cada tanque lo comanda un gato con una **manía** que cambia las reglas para él:
   *ritual del té* (quieto recupera moral), *asustadizo* (por detrás pierde 2 de moral),
   *escaladora* (bosque y ruinas le cuestan 1, como al Churchill real), *recarga lenta* (un ataque por turno), *camarada* (+1 de
@@ -90,7 +99,11 @@ godot --headless --path . -s tests/test_combate.gd
   *mecánico* (repara 2 a un compañero pegado al final del turno), *velocista* (6 de
   movimiento, blindaje delgado), *glotón* (si no ataca, recupera 1 de moral),
   *dramático* (si recibe 5 o más, el resto del pelotón gana 1 de moral), *emboscador*
-  (si no se movió, pega +2) y *remachado* (si le entran 7 o más, recibe 1 extra).
+  (si no se movió, pega +2), *remachado* (si le entran 7 o más, recibe 1 extra),
+  *retroceso* (después de disparar no se mueve más), *bajito* (quieto, +1 de cobertura),
+  *sisu* (con un tercio de la vida, no pierde moral y pega +1), *neutral* (el primer
+  golpe de la batalla le hace la mitad), *barras de torsión* (el terreno caro le cuesta
+  1 menos) y *artillero* (quieto, dispara 1 casilla más lejos).
   **Cada gato tiene sus propias cartas** (no hay mazo compartido): el cañón de su
   tanque, dos cartas propias y *Encarar*, que todos tienen. Se elige un tanque y abajo
   aparecen las suyas. Todos comparten 3 de energía por turno; cada carta se usa una
@@ -108,7 +121,9 @@ godot --headless --path . -s tests/test_combate.gd
   empezar tu próximo turno; pega desde arriba (el techo, tan delgado como la trasera),
   sin cobertura ni línea de visión. *Typhoon* (británico): cohetes, 8 de daño. *Il-2*
   (soviético): 5 al blanco y 3 a los pegados. *P-47* (estadounidense): 7 y -1 de moral.
-  *CR.42* (italiano): cuesta 1 y pega ya mismo, pero solo 5. En **As** el rival también
+  *CR.42* (italiano): cuesta 1 y pega ya mismo, pero solo 5. *Brewster Buffalo*
+  (finlandés, sin la insignia de la época): 6 y -2 de moral. *Saab 17* (sueco): una bomba
+  de 9. En **As** el rival también
   tiene el suyo: desde el turno 3 marca con una mira roja la casilla de tu tanque más
   dañado y ataca al empezar su fase; si lo sacas de ahí, falla. Los aviones están en las
   fichas técnicas y se dibujan en `tools/generar_sprites.py` (`assets/aviones/`).
@@ -118,7 +133,11 @@ godot --headless --path . -s tests/test_combate.gd
   (un enemigo no actúa, cartelito "!!") y 6 pescado para todos (reparas 2). En Recluta
   solo salen del 3 al 6. Usa su propio generador, así que no cambia el resto de una
   partida con semilla. Constantes en `Combate.EVENTOS_FRENTE`.
-- **Trofeos.** 18 logros en `data/trofeos.json` (autoload `Trofeos`, guardados en
+- **El Chaffee perdido.** Al empezar el turno 5 llega Bagel en un M24 Chaffee que venía con
+  el mapa al revés (`data/chaffee.json`) y se une al bando con menos tanques en pie: al
+  tuyo si hay empate, y siempre al tuyo en Recluta. Entra con un cartel animado. Sale en
+  las batallas sueltas y desde la tercera batalla de la campaña. Trofeo *Un amigo perdido*.
+- **Trofeos.** 21 logros en `data/trofeos.json` (autoload `Trofeos`, guardados en
   `user://trofeos.json`), con una vitrina en el menú. El combate avisa las hazañas con la
   señal `hazana` y la escena las anuncia al terminar la animación (cartel arriba de la
   pantalla, con su sonido). La copa se dibuja con `tools/generar_trofeo.py`.
@@ -212,7 +231,7 @@ godot --headless --path . -s tests/test_combate.gd
 | `scripts/menu.gd`, `scripts/tutorial.gd` | Pantalla de inicio y tutorial de 10 páginas guiado por Muffy (instructora) y la teniente Michi (explica las cartas). |
 | `scripts/gato_animado.gd` | Anima a un gato desde su hoja de sprites. Por defecto, Muffy (`assets/muchi/`, el archivo conserva el nombre original del personaje; arte propio de la autora, todos los derechos reservados). |
 | `scripts/estilo.gd` | Estética común tipo Balatro: tapete, botones-carta, títulos. |
-| `assets/fuentes/` | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 (`OFL.txt`): se puede incluir y vender con el juego, siempre que la licencia vaya junto a la fuente. Se usa sin suavizado (`Estilo.fuente()`). |
+| `assets/fuentes/` | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 (`OFL.txt`): se puede incluir y vender con el juego, siempre que la licencia vaya junto a la fuente. Se usa sin suavizado y solo en títulos y carteles grandes (`Estilo.fuente()`). El resto del texto usa [Atkinson Hyperlegible](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible) (Braille Institute, también SIL OFL 1.1, `OFL-Atkinson.txt`), suavizada y con un mínimo de 15 px (`Estilo.fuente_legible()`, `Estilo.TAM_MIN`): la pixelada chica costaba leerla. |
 | `assets/sonidos/` | Efectos CC0 (Kenney y OpenGameArt), incluidos maullidos y ronroneo. La voz de Michi (`michi_*.ogg`) es la de la gata de verdad, grabada por la autora (todos los derechos reservados). Origen de cada uno en `CREDITOS.txt`. Las grabaciones originales (`grabaciones/`) no se suben. |
 | `scripts/control_sonido.gd` | Barra de volumen y botón de silencio (menú y pausa). El ajuste se guarda en `user://ajustes.cfg`. |
 | `scripts/globo.gd` | Globo de diálogo de cómic con colita que apunta a quien habla (menú, tutorial, órdenes de Michi). |
@@ -253,7 +272,8 @@ del juego, y `docs/licencias/` lleva la licencia de la fuente y los créditos de
 
 ## Pendiente
 
-- Más batallones (francés, polaco…).
+- Más batallones (francés, polaco…). Si suman más de 6, revisar que las pestañas de la
+  pantalla de batallón sigan cabiendo en 1280 px.
 - Ojo con las fuentes de arte: los mapas de Dice Grimorium no publican licencia de uso
   comercial; usar arte propio o CC0 (p. ej. Kenney.nl).
 - Música.
@@ -263,8 +283,10 @@ del juego, y `docs/licencias/` lleva la licencia de la fuente y los créditos de
 
 Los tanques están **inspirados** en el Centurion Mk1, el Sherman Firefly, el Churchill
 Mk VII, el IS-2, el T-34-85, el M4 Sherman, el M18 Hellcat, el M26 Pershing, el M13/40,
-el Semovente da 75/18 y el P26/40. Los Firefly, Churchill, IS-2, T-34-85, Hellcat, Pershing, M13/40 y Semovente se dibujaron con medidas públicas generales, sin
-calcar ningún plano ni foto. No llevan insignias nacionales ni políticas. La forma de un vehículo real no es el problema:
+el Semovente da 75/18, el P26/40, el BT-42, el StuG III G, el KV-1, el Stridsvagn m/42, el
+Landsverk L-60, el Sav m/43 y el M24 Chaffee. Los Firefly, Churchill, IS-2, T-34-85, Hellcat, Pershing, M13/40, Semovente y los finlandeses, suecos y el Chaffee se dibujaron con medidas públicas generales, sin
+calcar ningún plano ni foto. No llevan insignias nacionales ni políticas (los blindados
+y aviones finlandeses de la época usaban una esvástica azul: no se dibuja). La forma de un vehículo real no es el problema:
 lo protegido son los *dibujos y fotos concretos* de otros. Regla: usar las fuentes
 como **referencia** y dibujar los sprites propios; no calcar ni recortar imágenes.
 

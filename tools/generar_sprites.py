@@ -11,6 +11,9 @@ Referencias usadas (solo para proporciones; el dibujo es propio):
     https://commons.wikimedia.org/wiki/File:Ansaldo_P40_01.jpg
   - M13/40 y Semovente da 75/18: medidas públicas generales (largo ~4,9-5,0 m, alto
     2,4 m y 1,85 m); el dibujo es propio, sin calcar fotos ni planos.
+  - BT-42, StuG III G, KV-1, Strv m/42, L-60 (Strv m/40), Sav m/43 y M24 Chaffee: largo y
+    alto públicos de cada uno y su tren de rodaje (cuántas ruedas y rodillos); el dibujo
+    es propio, sin calcar fotos ni planos. Sin insignias nacionales.
 
 Uso (desde la raíz del proyecto):  python tools/generar_sprites.py
 Escribe assets/<tanque>.png, assets/<tanque>_enemigo.png y tools/vista_previa.png.
@@ -40,6 +43,10 @@ PALETAS = {
     # Encalado de invierno soviético: cal blanca gastada sobre el verde 4BO.
     "invierno": {"dk": (138, 144, 146), "b": (196, 202, 204), "lt": (220, 224, 226), "hl": (240, 242, 244),
                  "parche": (84, 96, 54)},
+    # Verde finlandés de la Guerra de Continuación (sin las manchas, que a este tamaño no se leen).
+    "verde_finlandes": {"dk": (46, 60, 42), "b": (78, 98, 66), "lt": (108, 128, 92), "hl": (144, 162, 122)},
+    # Verde oliva sueco, más pardo.
+    "verde_sueco": {"dk": (62, 64, 40), "b": (100, 102, 66), "lt": (132, 134, 92), "hl": (168, 168, 122)},
 }
 
 
@@ -541,6 +548,244 @@ def pershing(l):
     l.linea_v(79, 8, 12, "dk")
 
 
+# ---------------------------------------------------------------------------
+# BT-42 (Finlandia): chasis de BT-7 capturado (5,7 m, Christie: 4 ruedas grandes sin
+# rodillos de retorno, morro en punta) con una torreta alta de caja y el obús británico
+# de 114 mm, corto y grueso. Casco x 18-62. Sin insignias.
+# ---------------------------------------------------------------------------
+def bt42(l):
+    l.oruga([(17, 22), (20, 19), (59, 19), (63, 21), (62, 24), (59, 27), (20, 27), (17, 24)],
+            [(20, 22), (59, 21), (60, 24), (21, 25)])
+    for x in (25, 34, 43, 52):
+        l.rueda(x, 23.6, 3.2)
+    l.piñon(20.5, 22.5, 2.6)
+    l.circulo(59.5, 22.5, 2.2, "t")
+    l.circulo(59.5, 22.5, 0.8, "dk")
+    l.poligono([(17, 19), (18, 15), (52, 15), (59, 17), (63, 19), (63, 20), (17, 20)], "b")
+    l.linea_h(18, 52, 15, "hl")
+    for i in range(7):
+        l.poner(52 + i, 15 + (i * 2) // 7, "lt")
+    l.linea_h(17, 62, 19, "dk")
+    l.linea_h(20, 28, 17, "dk", 2)  # rejillas del motor
+    # Torreta grande de caja con la parte de atrás que sobresale (la del BT-42 era enorme).
+    l.poligono([(22, 13), (23, 8), (44, 8), (48, 10), (49, 15), (27, 15), (27, 13)], "b")
+    l.linea_h(23, 44, 8, "hl")
+    l.linea_h(23, 48, 12, "dk")
+    l.linea_v(27, 13, 15, "dk")
+    l.rect(30, 7, 34, 7, "lt")  # escotilla
+    # Obús de 114 mm: mantelete ancho y caño corto y gordo.
+    l.rect(49, 9, 51, 13, "lt")
+    l.linea_v(51, 9, 13, "dk")
+    l.rect(52, 10, 61, 11, "lt")
+    l.linea_h(52, 61, 12, "dk")
+    l.rect(62, 9, 63, 12, "b")  # boca
+
+
+# ---------------------------------------------------------------------------
+# StuG III Ausf. G «Sturmi» (Finlandia): sin torreta, casamata baja (2,2 m), 6 ruedas
+# chicas con 3 rodillos de retorno, faldones sobre la oruga y el 75 mm largo con freno
+# de boca y mantelete redondo. Casco x 19-60.
+# ---------------------------------------------------------------------------
+def stug(l):
+    l.oruga([(17, 22), (20, 20), (57, 20), (61, 21), (62, 23), (59, 27), (20, 27), (17, 25)],
+            [(20, 22), (58, 22), (59, 24), (21, 25)])
+    for x in (24, 30, 36, 42, 48, 54):
+        l.circulo(x, 24.6, 2.1, "goma")
+        l.circulo(x, 24.6, 1.2, "b")
+        l.circulo(x, 24.6, 0.5, "hl")
+    l.circulo(20.5, 23, 2.0, "t")
+    l.piñon(58.5, 22.5, 2.6)
+    # Casco bajo y casamata con el frente inclinado.
+    l.poligono([(18, 20), (18, 16), (52, 16), (60, 18), (60, 20)], "b")
+    l.linea_h(18, 60, 20, "dk")
+    l.poligono([(27, 16), (28, 11), (48, 11), (53, 15), (53, 16)], "b")
+    l.linea_h(28, 48, 11, "hl")
+    for i in range(5):
+        l.poner(48 + i, 11 + i, "lt")
+    l.rect(31, 10, 35, 10, "lt")  # cúpula del jefe
+    # Faldones (Schürzen): planchas sueltas sobre la parte de arriba de la oruga.
+    l.rect(20, 18, 56, 20, "lt")
+    for x in range(20, 57, 7):
+        l.linea_v(x, 18, 20, "dk")
+    l.linea_h(20, 56, 18, "hl")
+    # Mantelete redondo («cabeza de cerdo») y 75 mm L/48 con freno de boca.
+    l.circulo(54, 13.5, 2.0, "lt")
+    l.linea_h(56, 74, 13, "lt")
+    l.linea_h(56, 74, 14, "dk")
+    l.rect(75, 12, 77, 15, "b")
+    l.linea_v(77, 12, 15, "dk")
+
+
+# ---------------------------------------------------------------------------
+# KV-1 capturado (Finlandia): tanque pesado soviético, 6,8 m y 2,7 m. 6 ruedas con
+# 3 rodillos de retorno, tracción atrás, casco de caja y torreta soldada grande con el
+# 76 mm. Casco x 14-66.
+# ---------------------------------------------------------------------------
+def kv1(l):
+    l.oruga([(12, 22), (15, 19), (63, 19), (67, 21), (66, 24), (62, 27), (16, 27), (12, 24)],
+            [(16, 22), (63, 21), (63, 24), (17, 25)])
+    for x in (21, 28, 35, 42, 49, 56):
+        l.rueda(x, 24.4, 2.5)
+    for x in (27, 39, 51):
+        l.circulo(x, 20.4, 1.0, "tlt")
+    l.piñon(15.5, 22, 2.8)
+    l.circulo(63.5, 22, 2.4, "t")
+    l.circulo(63.5, 22, 0.9, "dk")
+    l.poligono([(13, 19), (14, 13), (56, 13), (66, 18), (66, 20), (13, 20)], "b")
+    l.linea_h(14, 56, 13, "hl")
+    for i in range(10):
+        l.poner(56 + i, 13 + i // 2, "lt")
+    l.linea_h(13, 66, 19, "dk")
+    l.linea_h(16, 26, 15, "dk", 2)  # rejillas del motor
+    l.rect(30, 15, 40, 17, "lt")  # cajón de herramientas
+    l.linea_v(35, 15, 17, "dk")
+    # Torreta soldada de caja, con la parte de atrás inclinada.
+    l.poligono([(25, 13), (27, 7), (46, 7), (50, 9), (51, 13)], "b")
+    l.linea_h(27, 46, 7, "hl")
+    l.linea_h(26, 50, 12, "dk")
+    l.rect(30, 6, 34, 6, "lt")  # escotilla
+    l.rect(51, 8, 53, 11, "lt")
+    l.linea_v(53, 8, 11, "dk")
+    l.linea_h(54, 71, 9, "lt")
+    l.linea_h(54, 71, 10, "dk")
+
+
+# ---------------------------------------------------------------------------
+# Stridsvagn m/42 (Suecia): 6,2 m y 2,6 m. 6 ruedas por lado en bogies con 3 rodillos de
+# retorno, casco alto con el frente escalonado, torreta larga y el 75 mm corto. Casco x 16-64.
+# ---------------------------------------------------------------------------
+def strv42(l):
+    l.oruga([(14, 22), (17, 19), (61, 19), (65, 21), (64, 24), (60, 27), (18, 27), (14, 24)],
+            [(18, 22), (61, 21), (61, 24), (19, 25)])
+    for a in (23, 36, 49):
+        l.rect(a - 2, 22, a + 5, 23, "dk")
+        for x in (a, a + 4):
+            l.circulo(x, 25, 2.1, "goma")
+            l.circulo(x, 25, 1.1, "b")
+            l.circulo(x, 25, 0.5, "hl")
+    for x in (29, 42, 55):
+        l.circulo(x, 20.4, 0.9, "tlt")
+    l.piñon(61.5, 22, 2.8)
+    l.circulo(17.5, 22.5, 2.2, "t")
+    l.circulo(17.5, 22.5, 0.8, "dk")
+    l.poligono([(15, 19), (16, 13), (52, 13), (57, 15), (64, 18), (64, 20), (15, 20)], "b")
+    l.linea_h(16, 52, 13, "hl")
+    l.linea_h(52, 56, 14, "lt")
+    for i in range(8):
+        l.poner(56 + i, 15 + (i * 3) // 8, "lt")
+    l.linea_h(15, 64, 19, "dk")
+    l.linea_h(18, 26, 15, "dk", 2)
+    l.linea_h(28, 50, 17, "dk", 5)  # remaches del faldón
+    # Torreta larga y baja, frente inclinado.
+    l.poligono([(24, 13), (25, 9), (29, 7), (47, 7), (51, 10), (52, 13)], "b")
+    l.linea_h(29, 47, 7, "hl")
+    l.linea_h(25, 51, 12, "dk")
+    l.rect(31, 6, 35, 6, "lt")  # cúpula
+    l.rect(52, 9, 54, 12, "lt")
+    l.linea_v(54, 9, 12, "dk")
+    l.linea_h(55, 68, 10, "lt")
+    l.linea_h(55, 68, 11, "dk")
+
+
+# ---------------------------------------------------------------------------
+# Landsverk L-60 / Strv m/40 (Suecia): tanque ligero de 4,9 m y 2,1 m, de los primeros con
+# barras de torsión: 4 ruedas medianas sin bogies y 2 rodillos de retorno, tracción
+# adelante. Torreta chica corrida a un lado y el cañón Bofors de 37 mm. Casco x 21-59.
+# ---------------------------------------------------------------------------
+def l60(l):
+    l.oruga([(19, 22), (22, 20), (55, 20), (59, 21), (60, 23), (57, 27), (22, 27), (19, 25)],
+            [(22, 22), (56, 22), (57, 24), (23, 25)])
+    for x in (27, 35, 43, 51):
+        l.rueda(x, 24.4, 2.6)
+    for x in (31, 47):
+        l.circulo(x, 21.0, 0.9, "tlt")
+    l.circulo(22.5, 23, 2.1, "t")
+    l.circulo(22.5, 23, 0.8, "dk")
+    l.piñon(56.5, 22.5, 2.5)
+    l.poligono([(20, 20), (20, 16), (48, 16), (59, 19), (59, 21), (20, 21)], "b")
+    l.linea_h(20, 48, 16, "hl")
+    for i in range(10):
+        l.poner(48 + i, 16 + (i * 3) // 10, "lt")
+    l.linea_h(20, 59, 20, "dk")
+    l.linea_h(22, 30, 18, "dk", 2)
+    # Torreta chica con el frente redondeado y el 37 mm fino y largo.
+    l.poligono([(31, 16), (32, 12), (35, 11), (43, 11), (46, 13), (46, 16)], "b")
+    l.linea_h(35, 43, 11, "hl")
+    l.linea_h(32, 45, 15, "dk")
+    l.rect(35, 10, 38, 10, "lt")  # escotilla
+    l.rect(46, 12, 47, 14, "lt")
+    l.linea_h(48, 62, 13, "lt")
+    l.linea_h(48, 62, 14, "dk")
+
+
+# ---------------------------------------------------------------------------
+# Stormartillerivagn m/43 (Suecia): chasis del Strv m/41 (el LT vz. 38 checo hecho en Suecia
+# con licencia), 4 ruedas grandes y 2 rodillos de retorno; casamata alta y el obús
+# de 105 mm, corto y grueso. Casco x 21-58.
+# ---------------------------------------------------------------------------
+def savm43(l):
+    l.oruga([(19, 22), (22, 19), (55, 19), (59, 21), (59, 23), (56, 27), (22, 27), (19, 25)],
+            [(22, 22), (56, 21), (57, 24), (23, 25)])
+    for x in (27, 35, 43, 51):
+        l.rueda(x, 24.0, 3.0)
+    for x in (31, 47):
+        l.circulo(x, 20.4, 0.9, "tlt")
+    l.circulo(22, 22.5, 2.2, "t")
+    l.circulo(22, 22.5, 0.8, "dk")
+    l.piñon(56, 22, 2.6)
+    l.poligono([(20, 20), (20, 16), (55, 16), (58, 18), (58, 20)], "b")
+    l.linea_h(20, 58, 20, "dk")
+    l.linea_h(22, 28, 18, "dk", 2)
+    # Casamata alta con el frente inclinado y remaches.
+    l.poligono([(28, 16), (29, 10), (47, 10), (52, 14), (53, 16)], "b")
+    l.linea_h(29, 47, 10, "hl")
+    for i in range(5):
+        l.poner(47 + i, 10 + i, "lt")
+    l.linea_h(30, 46, 12, "dk", 3)  # remaches
+    l.rect(34, 9, 38, 9, "lt")  # escotilla del jefe
+    # Obús de 105: mantelete y caño gordo y corto.
+    l.rect(51, 11, 53, 14, "lt")
+    l.linea_v(53, 11, 14, "dk")
+    l.rect(54, 12, 63, 12, "lt")
+    l.linea_h(54, 63, 13, "dk")
+    l.rect(64, 11, 65, 14, "b")
+
+
+# ---------------------------------------------------------------------------
+# M24 Chaffee (EE. UU.): tanque ligero de 1944, 5,5 m. 5 ruedas con barras de torsión y
+# 3 rodillos de retorno, tracción adelante, glacis muy inclinado y torreta redonda con el
+# 75 mm M6 (fino y largo). Casco x 19-61. Sin estrella: es el que llega perdido.
+# ---------------------------------------------------------------------------
+def chaffee(l):
+    l.oruga([(17, 22), (20, 19), (57, 19), (61, 20), (63, 22), (60, 27), (21, 27), (17, 25)],
+            [(21, 22), (58, 21), (60, 23), (22, 25)])
+    for x in (26, 33, 40, 47, 54):
+        l.rueda(x, 24.4, 2.5)
+    for x in (30, 40, 50):
+        l.circulo(x, 20.4, 0.9, "tlt")
+    l.circulo(21, 22.5, 2.2, "t")
+    l.circulo(21, 22.5, 0.8, "dk")
+    l.piñon(58.5, 21.5, 2.8)
+    l.poligono([(17, 19), (18, 14), (48, 14), (61, 18), (61, 20), (17, 20)], "b")
+    l.linea_h(18, 48, 14, "hl")
+    for i in range(13):
+        l.poner(48 + i, 14 + (i * 4) // 13, "lt")
+    l.linea_h(17, 61, 19, "dk")
+    l.linea_h(20, 28, 16, "dk", 2)
+    # Torreta redonda y 75 mm M6.
+    for y in range(8, 15):
+        for x in range(28, 50):
+            if ((x + 0.5 - 39) / 10.0) ** 2 + ((y + 0.5 - 14) / 6.2) ** 2 <= 1:
+                l.poner(x, y, "b")
+    l.linea_h(33, 45, 8, "hl")
+    l.linea_h(29, 49, 13, "dk")
+    l.rect(33, 7, 37, 7, "lt")  # cúpula
+    l.rect(48, 10, 50, 13, "lt")
+    l.linea_v(50, 10, 13, "dk")
+    l.linea_h(51, 72, 11, "lt")
+    l.linea_h(51, 72, 12, "dk")
+
+
 # nombre: (función, paleta, con estrella, genera variante gris _enemigo)
 TANQUES = {
     "sherman": (sherman, "verde_oliva", True, True),
@@ -554,6 +799,13 @@ TANQUES = {
     "is2": (is2, "invierno", False, False),
     "hellcat": (hellcat, "verde_oliva", True, False),
     "pershing": (pershing, "verde_oliva", True, False),
+    "bt42": (bt42, "verde_finlandes", False, False),
+    "stug": (stug, "verde_finlandes", False, False),
+    "kv1": (kv1, "verde_finlandes", False, False),
+    "strv42": (strv42, "verde_sueco", False, False),
+    "l60": (l60, "verde_sueco", False, False),
+    "savm43": (savm43, "verde_sueco", False, False),
+    "chaffee": (chaffee, "verde_oliva", False, False),
 }
 
 
@@ -638,11 +890,49 @@ def cr42(l):
     _helice(l, 73, cy + 1)
 
 
+# Brewster B-239 «Buffalo» (Finlandia): caza rechoncho con motor radial, ala media y
+# cabina alta y larga. Sin la insignia finlandesa de la época (una esvástica azul): no se dibuja.
+def brewster(l):
+    cy = 12
+    l.poligono([(8, 12), (16, 11), (40, 8), (60, 7), (70, 8), (73, 11), (73, 16), (70, 19), (58, 19), (34, 17), (14, 15), (8, 14)], "b")
+    l.linea_h(40, 60, 7, "hl")
+    l.linea_v(67, 8, 18, "dk")  # anillo del capó del radial
+    l.poligono([(40, 8), (43, 4), (55, 4), (58, 8)], "vidrio")
+    for x in (47, 52):
+        l.linea_v(x, 4, 7, "dk")
+    _cola(l, 8, cy)
+    l.poligono([(36, 14), (60, 14), (62, 16), (38, 17)], "lt")  # ala media
+    l.poligono([(54, 18), (58, 18), (58, 21), (55, 21)], "dk")  # pata del tren
+    l.circulo(56, 22.5, 1.8, "goma")
+    _helice(l, 76, cy + 1)
+
+
+# Saab 17 (Suecia): bombardero en picada biplaza, ala baja, cabina larga, tren fijo con
+# carenados grandes y una bomba bajo el fuselaje.
+def saab17(l):
+    cy = 12
+    l.poligono([(4, 12), (12, 11), (38, 9), (62, 9), (70, 10), (73, 12), (72, 15), (64, 17), (32, 16), (10, 14), (4, 14)], "b")
+    l.linea_h(38, 62, 9, "hl")
+    l.poligono([(36, 9), (39, 5), (58, 5), (61, 9)], "vidrio")
+    for x in (44, 50, 55):
+        l.linea_v(x, 5, 8, "dk")
+    l.linea_h(64, 70, 13, "dk", 2)  # escapes
+    _cola(l, 4, cy)
+    l.poligono([(34, 15), (60, 15), (62, 17), (36, 18)], "lt")  # ala baja
+    l.poligono([(52, 17), (58, 17), (59, 22), (53, 22)], "b")  # carenado del tren
+    l.circulo(56, 23, 1.8, "goma")
+    l.poligono([(40, 19), (50, 19), (51, 20), (50, 21), (40, 21)], "tdk")  # bomba
+    l.linea_v(41, 18, 21, "t")
+    _helice(l, 75, cy + 1)
+
+
 AVIONES = {
     "typhoon": (typhoon, "verde_britanico"),
     "il2": (il2, "verde_sovietico"),
     "p47": (p47, "verde_oliva"),
     "cr42": (cr42, "arena"),
+    "brewster": (brewster, "verde_finlandes"),
+    "saab17": (saab17, "verde_sueco"),
 }
 
 

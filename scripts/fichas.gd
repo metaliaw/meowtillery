@@ -50,7 +50,7 @@ func _ready() -> void:
 		var b := Button.new()
 		b.text = _fichas[i]["nombre"]
 		b.custom_minimum_size = Vector2(0, 30)
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 15)
 		b.pressed.connect(_mostrar.bind(i))
 		lista.add_child(b)
 

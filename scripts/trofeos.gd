@@ -131,6 +131,7 @@ func _armar_cartel() -> void:
 	col.add_child(arriba)
 	_nombre_cartel = Label.new()
 	_nombre_cartel.theme = Estilo.tema()
+	_nombre_cartel.add_theme_font_override("font", Estilo.fuente())
 	_nombre_cartel.add_theme_font_size_override("font_size", 24)
 	col.add_child(_nombre_cartel)
 

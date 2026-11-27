@@ -8,6 +8,8 @@ extends Control
 ## al terminar se emite `animacion_terminada` y la vista vuelve a calzar con la lógica.
 
 signal celda_pulsada(celda: Vector2i)
+
+const Estilo := preload("res://scripts/estilo.gd")
 signal animacion_terminada
 
 const TAM := 64
@@ -44,6 +46,8 @@ const DUR_KILLCAM := 2.0
 const DUR_AVION := 1.6       # el avión cruza el tablero; en la mitad suelta el ataque
 const DUR_DADO := 3.4        # el dado rueda, se queda quieto y se lee qué pasó
 const RUEDA_DADO := 1.2
+const DUR_CARTEL := 3.2      # cartel de un evento (el Chaffee perdido): el tanque entra y se lee
+const ENTRA_CARTEL := 0.8
 const IMPACTO_KC := 0.45   # cuándo llega el proyectil dentro de la kill cam
 const SALTO_GATO_KC := 1.0 # cuándo salta el gato por la escotilla
 const DUR_ESCAPE := 1.4    # el gato corre hacia su lado del mapa
@@ -75,6 +79,7 @@ var _temblor: Dictionary = {}  # clave -> segundos restantes
 var _killcam: Dictionary = {}  # {clave, lado, dano, t} mientras se muestra
 var _escapes: Array = []       # gatos corriendo a salvo: {hoja, de, hacia_x, t}
 var _avion: Dictionary = {}    # avión cruzando: {textura, celda, bando, t}
+var _cartel: Dictionary = {}  # cartel de evento: {nombre, texto, textura, bando, t}
 var _dado: Dictionary = {}     # dado del frente rodando: {valor, nombre, texto, t, cara, cambio}
 var _clima := ""               # "lluvia" o "niebla" mientras se ve el evento del dado
 
@@ -145,6 +150,9 @@ func _avanzar(delta: float) -> void:
 	if a["tipo"] == "dado":
 		_avanzar_dado(a, delta)
 		return
+	if a["tipo"] == "cartel":
+		_avanzar_cartel(a, delta)
+		return
 	var v: Dictionary = _vista.get(a["clave"], {})
 	if v.is_empty():  # unidad desconocida: se salta
 		_cola.pop_front()
@@ -209,6 +217,57 @@ func _avanzar_dado(a: Dictionary, delta: float) -> void:
 		_cola.pop_front()
 		_t = 0.0
 		_iniciada = false
+
+
+## Cartel de evento (el Chaffee perdido): el tanque entra por su lado y se lee qué pasó.
+## Al empezar, la unidad nueva pasa a la vista (antes no se dibuja: todavía no llegó).
+func _avanzar_cartel(a: Dictionary, delta: float) -> void:
+	if not _iniciada:
+		_iniciada = true
+		_sonar("trofeo")
+		var u := _unidad(a["clave"])
+		if not u.is_empty():
+			_vista[a["clave"]] = {"celda": Vector2(u["pos"]), "orientacion": u["orientacion"],
+				"casco": u["casco"], "escudo": u["escudo"], "vivo": true}
+		_cartel = {"nombre": a["nombre"], "texto": a["texto"], "bando": a.get("bando", "aliado"), "t": 0.0,
+			"textura": _textura(a["sprite"]) if a.get("sprite", "") != "" else null}
+	_t += delta
+	_cartel["t"] = _t
+	if _t >= DUR_CARTEL:
+		_cartel = {}
+		_cola.pop_front()
+		_t = 0.0
+		_iniciada = false
+
+
+func _dibujar_cartel(fuente: Font) -> void:
+	if _cartel.is_empty():
+		return
+	var t: float = _cartel["t"]
+	var centro := size / 2 - Vector2(0, 40)
+	var aliado: bool = _cartel["bando"] == "aliado"
+	var acento := Color("8ad0ff") if aliado else Color("ff8a8a")
+	var franja := Rect2(Vector2(0, centro.y - 110), Vector2(size.x, 290))
+	draw_rect(franja, Color(0.06, 0.07, 0.12, 0.82))
+	draw_rect(Rect2(franja.position, Vector2(size.x, 4)), acento)
+	draw_rect(Rect2(franja.position + Vector2(0, franja.size.y - 4), Vector2(size.x, 4)), acento)
+	var tex: Texture2D = _cartel["textura"]
+	if tex:
+		# Entra rodando desde su borde (izquierda si es tuyo, derecha si es del rival) y frena.
+		var avance := clampf(t / ENTRA_CARTEL, 0.0, 1.0)
+		avance = 1.0 - pow(1.0 - avance, 3.0)
+		var tam := tex.get_size() * 3.0
+		var desde := -tam.x if aliado else size.x
+		var x := lerpf(desde, centro.x - tam.x / 2, avance)
+		var traqueteo := sin(t * 40.0) * 2.0 * (1.0 - avance)
+		var rect := Rect2(Vector2(x, centro.y - tam.y / 2 - 10 + traqueteo), tam)
+		if not aliado:
+			rect.position.x += tam.x
+			rect.size.x = -tam.x  # mira hacia la izquierda, como los rivales
+		draw_texture_rect(tex, rect, false)
+	if t >= ENTRA_CARTEL * 0.6:
+		_texto_centrado(Estilo.fuente(), _cartel["nombre"], centro.y + 100, 32, acento)
+		_texto_centrado(fuente, _cartel["texto"], centro.y + 136, 17, Color.WHITE)
 
 
 ## Avión de apoyo: cruza el tablero por la fila del blanco; a la mitad, explosión en la casilla.
@@ -340,7 +399,7 @@ func _draw() -> void:
 	if combate == null:
 		return
 	var m = combate.mapa
-	var fuente := get_theme_default_font()  # la pixelada, heredada del tema de la escena
+	var fuente := get_theme_default_font()  # la legible, heredada del tema (los carteles grandes usan la pixelada)
 	# Tapete: se ve en los huecos entre las cartas de terreno.
 	draw_rect(Rect2(Vector2.ZERO, size), COLOR_TAPETE)
 	for y in m.alto:
@@ -359,7 +418,7 @@ func _draw() -> void:
 			if cobertura > 0:
 				# Junto al "palo" de la carta, en la esquina superior izquierda.
 				draw_string(fuente, r.position + Vector2(17, 14), "+%d" % cobertura,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_TINTA)
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 13, COLOR_TINTA)
 			if amenaza.has(celda):
 				# Tinte suave y solo el contorno exterior de la zona: se lee sin ensuciar el mapa.
 				draw_rect(r, COLOR_AMENAZA)
@@ -380,6 +439,9 @@ func _draw() -> void:
 		if not e["vivo"]:
 			_dibujar_restos(u, e)
 	for u in combate.aliados + combate.enemigos:
+		# Mientras se anima, una unidad que todavía no está en la vista no llegó (el Chaffee).
+		if animando and not _vista.has(u.get("clave", "")):
+			continue
 		var e := _estado(u)
 		if e["vivo"]:
 			_dibujar_unidad(u, e)
@@ -399,6 +461,7 @@ func _draw() -> void:
 	if not _killcam.is_empty():
 		_dibujar_killcam(fuente)
 	_dibujar_dado(fuente)
+	_dibujar_cartel(fuente)
 
 
 ## Lluvia (rayitas cayendo) o niebla (velo blanco con nubes que pasan) sobre todo el tablero.
@@ -452,11 +515,11 @@ func _dibujar_dado(fuente: Font) -> void:
 		draw_circle(pto * lado * 0.28, lado * 0.085, Color("d6334a") if cara == 1 else COLOR_TINTA)
 	draw_set_transform(Vector2.ZERO)
 	if rodando:
-		_texto_centrado(fuente, tr("¡Dado del frente!"), centro.y + 100, 24, Color("ffe08a"))
+		_texto_centrado(Estilo.fuente(), tr("¡Dado del frente!"), centro.y + 100, 24, Color("ffe08a"))
 		return
 	var id: String = combate.EVENTOS_FRENTE[int(_dado["valor"])]["id"]
 	var color := Color("8ad0ff") if id in ["lluvia", "niebla"] else Color("ffe08a")
-	_texto_centrado(fuente, _dado["nombre"], centro.y + 100, 32, color)
+	_texto_centrado(Estilo.fuente(), _dado["nombre"], centro.y + 100, 32, color)
 	_texto_centrado(fuente, _dado["texto"], centro.y + 136, 17, Color.WHITE)
 
 
@@ -754,7 +817,7 @@ func _dibujar_unidad(u: Dictionary, e: Dictionary) -> void:
 	_galones(esquina + Vector2(3, 3), int(u.get("clase", 2)), color_bando)
 	if e["escudo"] > 0:
 		draw_string(get_theme_default_font(), esquina + Vector2(20, 14), "+%d" % e["escudo"],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, COLORES_TEXTO["escudo"])
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, COLORES_TEXTO["escudo"])
 
 	# Qué piensa hacer el enemigo, siempre a la vista (se oculta mientras se anima).
 	if u["bando"] == "enemigo" and not animando:
@@ -801,7 +864,7 @@ func _icono_intencion(esquina: Vector2, a: Dictionary) -> void:
 		fondo = Color("8e4fc0")
 		icono = "grito"
 		texto = "-%d" % int(a["moral"])
-	var ancho_texto := fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var ancho_texto := fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	var ancho := ancho_texto + (22.0 if icono != "" else 10.0)
 	var caja := Rect2(esquina + Vector2(TAM - ancho - 1, -7), Vector2(ancho, 18))
 	draw_rect(Rect2(caja.position + Vector2(2, 2), caja.size), Color(0, 0, 0, 0.45))
@@ -822,7 +885,7 @@ func _icono_intencion(esquina: Vector2, a: Dictionary) -> void:
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -2), c + Vector2(-2, -2),
 				c + Vector2(5, -6), c + Vector2(5, 6), c + Vector2(-2, 2), c + Vector2(-6, 2)]), Color.WHITE)
 	var x_texto := caja.position.x + (20.0 if icono != "" else 5.0)
-	draw_string(fuente, Vector2(x_texto, caja.position.y + 14), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+	draw_string(fuente, Vector2(x_texto, caja.position.y + 14), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
 
 
 ## La cabeza del gato comandante asomando por la escotilla. Se dibuja dentro de la

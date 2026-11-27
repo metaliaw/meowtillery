@@ -50,6 +50,10 @@ const CAMPANA := [
 	{"dificultad": "as", "mapa": "res://data/mapas/ciudad.json"},
 ]
 const VIDA_POR_MEDALLA := 2
+## El Chaffee perdido aparece en las batallas sueltas y, en la campaña, desde esta batalla
+## (contando desde 0): las dos primeras, en Recluta, quedan sin sorpresas.
+const CAMPANA_CHAFFEE_DESDE := 2
+const CHAFFEE := "res://data/chaffee.json"
 const ARCHIVO_CAMPANA := "user://campana.json"
 
 ## Arsenal: cartas de botín guardadas entre batallas (las que capturaste y no usaste).
@@ -107,6 +111,8 @@ const RIVALES_CAMPANA := {
 	"sovietico": ["britanico", "estadounidense", "estadounidense", "britanico", "britanico"],
 	"estadounidense": ["britanico", "sovietico", "britanico", "sovietico", "sovietico"],
 	"italiano": ["britanico", "sovietico", "estadounidense", "britanico", "sovietico"],
+	"finlandes": ["italiano", "britanico", "sovietico", "estadounidense", "sovietico"],
+	"sueco": ["italiano", "estadounidense", "britanico", "finlandes", "sovietico"],
 }
 
 
@@ -200,7 +206,8 @@ func nueva_batalla(combate) -> bool:
 	var viene := batallas_sin_michi >= BATALLAS_SIN_MICHI_MAX or randf() < PROBABILIDAD_MICHI
 	batallas_sin_michi = 0 if viene else batallas_sin_michi + 1
 	iniciar_combate(combate, jugador, rival, -1, viene, dificultad, mapa_actual,
-		campana.get("medallas", {}) if modo_campana else {})
+		campana.get("medallas", {}) if modo_campana else {},
+		not modo_campana or int(campana.get("batalla", 0)) >= CAMPANA_CHAFFEE_DESDE)
 	var posiciones := llevar.filter(func(i): return i >= 0 and i < arsenal.size())
 	posiciones.sort()
 	for i in posiciones:
@@ -271,13 +278,14 @@ func elegir(id_batallon: String) -> void:
 ## mando y da órdenes.
 static func iniciar_combate(combate, id_jugador: String, id_rival: String, semilla: int = -1,
 		con_michi: bool = false, id_dificultad: String = "", ruta_mapa: String = MAPA_LIBRE,
-		medallas: Dictionary = {}) -> void:
+		medallas: Dictionary = {}, con_chaffee: bool = true) -> void:
 	var b := batallones()
 	var mazo: Array = []
 	combate.oficial = OFICIAL if con_michi else {}
 	combate.dificultad = DIFICULTADES.get(id_dificultad, {})
 	combate.refuerzo = b[id_jugador].get("refuerzo", {})
 	combate.eventos_frente = true  # el dado del turno 3
+	combate.chaffee = Datos.leer(CHAFFEE) if con_chaffee else {}  # el Chaffee perdido del turno 5
 	# Apoyo aéreo (Veterano y As): un avión por batalla; en As, el rival también tiene el suyo.
 	combate.aereo = b[id_jugador].get("apoyo_aereo", "") if combate.dificultad.get("aereo", false) else ""
 	combate.aereo_rival = b[id_rival].get("apoyo_aereo", "") if combate.dificultad.get("aereo_enemigo", false) else ""

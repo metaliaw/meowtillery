@@ -82,8 +82,9 @@ func linea_de_vision(desde: Vector2i, hasta: Vector2i) -> bool:
 ## Dijkstra desde `origen` con un presupuesto de movimiento `mov`.
 ## `bloqueadas` son celdas que no se pueden atravesar (unidades rivales).
 ## `tope_coste` > 0 limita el coste de cada casilla (la manía "escaladora" usa 1).
+## `rebaja` se resta al coste de cada casilla, sin bajar de 1 (la manía "torsion" usa 1).
 ## Devuelve {celda: [coste, celda_anterior]}, incluido el origen con coste 0.
-func alcanzables(origen: Vector2i, mov: int, bloqueadas: Dictionary, tope_coste: int = 0) -> Dictionary:
+func alcanzables(origen: Vector2i, mov: int, bloqueadas: Dictionary, tope_coste: int = 0, rebaja: int = 0) -> Dictionary:
 	var mejor := {origen: [0, origen]}
 	var frontera: Array[Vector2i] = [origen]
 	while not frontera.is_empty():
@@ -98,6 +99,7 @@ func alcanzables(origen: Vector2i, mov: int, bloqueadas: Dictionary, tope_coste:
 			if not transitable(sig) or bloqueadas.has(sig):
 				continue
 			var paso := coste(sig) if tope_coste <= 0 else mini(coste(sig), tope_coste)
+			paso = maxi(paso - rebaja, 1)
 			var c: int = mejor[actual][0] + paso
 			if c > mov:
 				continue

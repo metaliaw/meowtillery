@@ -400,6 +400,155 @@
     "texto": "+3 escudo a este\ntanque y a los pegados."
   },
   {
+    "id": "obus_114",
+    "nombre": "Obús de 114",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 8,
+    "penetracion": 1,
+    "salpicadura": 2,
+    "alcance": [
+      2,
+      4
+    ],
+    "texto": "8 daño y 2 a los pegados.\nPerfora 1. Alc. 2-4."
+  },
+  {
+    "id": "disparo_75_48",
+    "nombre": "Cañón de 75 largo",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 7,
+    "penetracion": 3,
+    "alcance": [
+      1,
+      4
+    ],
+    "texto": "7 daño, perfora 3.\nAlcance 1-4."
+  },
+  {
+    "id": "motti",
+    "batallon": "finlandes",
+    "nombre": "Motti",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 4,
+    "penetracion": 2,
+    "bonus_motti": 4,
+    "alcance": [
+      1,
+      3
+    ],
+    "recarga": 1,
+    "texto": "4 daño, +4 si otro tanque\ntuyo está a 2 o menos\ndel blanco. Alc. 1-3."
+  },
+  {
+    "id": "talvisota",
+    "batallon": "finlandes",
+    "nombre": "Talvisota",
+    "coste": 1,
+    "tipo": "defensa",
+    "escudo": 3,
+    "radio": 99,
+    "quieto": true,
+    "recarga": 2,
+    "texto": "+3 escudo a todo el\npelotón. Este no se\nmueve más."
+  },
+  {
+    "id": "sauna",
+    "batallon": "finlandes",
+    "nombre": "Sauna",
+    "coste": 1,
+    "tipo": "apoyo",
+    "repara": 3,
+    "moral": 1,
+    "radio": 1,
+    "quieto": true,
+    "recarga": 2,
+    "texto": "+3 vida y +1 moral a\neste y a los pegados.\nNo se mueve más."
+  },
+  {
+    "id": "disparo_75_31",
+    "nombre": "Cañón de 75 corto",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 6,
+    "penetracion": 2,
+    "alcance": [
+      1,
+      4
+    ],
+    "texto": "6 daño, perfora 2.\nAlcance 1-4."
+  },
+  {
+    "id": "disparo_37",
+    "nombre": "Cañón de 37",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 4,
+    "penetracion": 2,
+    "bonus_flanco": 2,
+    "alcance": [
+      1,
+      4
+    ],
+    "texto": "4 daño, perfora 2;\n+2 por flanco o trasera.\nAlcance 1-4."
+  },
+  {
+    "id": "obus_105",
+    "nombre": "Obús de 105",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 7,
+    "penetracion": 1,
+    "salpicadura": 1,
+    "alcance": [
+      2,
+      4
+    ],
+    "texto": "7 daño y 1 a los pegados.\nPerfora 1. Alc. 2-4."
+  },
+  {
+    "id": "fika",
+    "batallon": "sueco",
+    "nombre": "Fika",
+    "coste": 0,
+    "tipo": "apoyo",
+    "energia": 1,
+    "moral": 1,
+    "radio": 99,
+    "quieto": true,
+    "recarga": 3,
+    "texto": "+1 energía y +1 moral a\ntodos. Este se sienta\na tomar café."
+  },
+  {
+    "id": "primo_victoria",
+    "batallon": "sueco",
+    "nombre": "Primo Victoria",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 11,
+    "penetracion": 4,
+    "alcance": [
+      1,
+      4
+    ],
+    "recarga": 99,
+    "texto": "Una vez por batalla:\n11 daño, perfora 4.\nAlcance 1-4."
+  },
+  {
+    "id": "leon_del_norte",
+    "batallon": "sueco",
+    "nombre": "El león del norte",
+    "coste": 1,
+    "tipo": "apoyo",
+    "moral": 2,
+    "movimiento": 1,
+    "radio": 99,
+    "recarga": 3,
+    "texto": "+2 moral y +1 mov.\na todo el pelotón."
+  },
+  {
     "id": "aereo_typhoon",
     "coste": 2,
     "tipo": "aereo",
@@ -449,5 +598,30 @@
     "penetracion": 2,
     "inmediato": true,
     "texto": "Apoyo aéreo ya mismo:\n5 daño desde arriba,\nperfora 2."
+  },
+  {
+    "id": "aereo_brewster",
+    "coste": 2,
+    "tipo": "aereo",
+    "aereo": true,
+    "requiere_objetivo": true,
+    "nombre": "Brewster Buffalo",
+    "avion": "res://assets/aviones/brewster.png",
+    "dano": 6,
+    "penetracion": 2,
+    "baja_moral": 2,
+    "texto": "Apoyo aéreo: al turno\nsiguiente, 6 daño y\n-2 moral al marcado."
+  },
+  {
+    "id": "aereo_saab17",
+    "coste": 2,
+    "tipo": "aereo",
+    "aereo": true,
+    "requiere_objetivo": true,
+    "nombre": "Saab 17",
+    "avion": "res://assets/aviones/saab17.png",
+    "dano": 9,
+    "penetracion": 2,
+    "texto": "Apoyo aéreo: al turno\nsiguiente, una bomba al\nmarcado: 9, perfora 2."
   }
 ]

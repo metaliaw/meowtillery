@@ -127,7 +127,7 @@ func _dano_posible(c, u: Dictionary) -> float:
 			if not c.vivo(e):
 				continue
 			var dist := Mapa.distancia(u["pos"], e["pos"])
-			var alc: Array = c.alcance_de(carta)
+			var alc: Array = c.alcance_de(carta, u)
 			if dist < alc[0] or dist > alc[1] or not c.ve_a(carta, u["pos"], e["pos"]):
 				continue
 			var lado: String = c.lado_de_impacto(e, u["pos"])
