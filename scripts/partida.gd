@@ -113,6 +113,7 @@ const RIVALES_CAMPANA := {
 	"italiano": ["britanico", "sovietico", "estadounidense", "britanico", "sovietico"],
 	"finlandes": ["italiano", "britanico", "sovietico", "estadounidense", "sovietico"],
 	"sueco": ["italiano", "estadounidense", "britanico", "finlandes", "sovietico"],
+	"mancomunidad": ["italiano", "sueco", "sovietico", "finlandes", "estadounidense"],
 }
 
 

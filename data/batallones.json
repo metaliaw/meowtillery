@@ -859,5 +859,143 @@
       }
     ],
     "apoyo_aereo": "aereo_saab17"
+  },
+  "mancomunidad": {
+    "nombre": "Batallón de la Mancomunidad",
+    "nombre_corto": "Mancomunidad",
+    "raza": "Gatos de Australia, Canadá y Nueva Zelanda",
+    "lema": "Del otro lado del mundo, pero llegamos a la hora del té.",
+    "descripcion": "Gatos que vinieron de muy lejos a ayudar. Se cuidan entre ellos, aguantan golpes por cualquier lado y uno maneja un tractor lleno de ametralladoras que asusta a todo el mundo.",
+    "color": "ffb08a",
+    "unidades": [
+      {
+        "id": "lamington",
+        "clase": 3,
+        "nombre": "Lamington",
+        "inspirado_en": "Sentinel AC3 «Thunderbolt»",
+        "sprite": "res://assets/sentinel.png",
+        "gato": "res://assets/gatos/lamington.png",
+        "escotilla": [
+          34,
+          6
+        ],
+        "casco": 25,
+        "blindaje": {
+          "frente": 4,
+          "flanco": 2,
+          "trasera": 1
+        },
+        "movimiento": 3,
+        "moral": 5,
+        "mania": "fundido",
+        "mania_texto": "Casco fundido: el casco es de una sola pieza, así que los golpes por el flanco le cuentan como de frente.",
+        "habilidades": [
+          "disparo_25lb",
+          "sin_drama",
+          "humo"
+        ],
+        "acciones": [
+          {
+            "nombre": "Cañón de 25 libras",
+            "dano": 7,
+            "penetracion": 2,
+            "alcance": [
+              1,
+              4
+            ]
+          },
+          {
+            "nombre": "¡Sin drama!",
+            "escudo": 2
+          }
+        ]
+      },
+      {
+        "id": "nanaimo",
+        "clase": 2,
+        "nombre": "Nanaimo",
+        "inspirado_en": "Ram II",
+        "sprite": "res://assets/ram.png",
+        "gato": "res://assets/gatos/nanaimo.png",
+        "escotilla": [
+          34,
+          6
+        ],
+        "casco": 24,
+        "blindaje": {
+          "frente": 5,
+          "flanco": 2,
+          "trasera": 1
+        },
+        "movimiento": 4,
+        "moral": 5,
+        "mania": "canguro",
+        "mania_texto": "Canguro: al terminar su turno le da +2 de escudo al compañero pegado más dañado (muchos Ram se volvieron transportes «Kangaroo»).",
+        "habilidades": [
+          "disparo_6lb",
+          "kangaroo",
+          "humo"
+        ],
+        "acciones": [
+          {
+            "nombre": "Cañón de 6 libras",
+            "dano": 6,
+            "penetracion": 3,
+            "alcance": [
+              1,
+              4
+            ]
+          },
+          {
+            "nombre": "Humo",
+            "escudo": 3
+          }
+        ]
+      },
+      {
+        "id": "pavlova",
+        "clase": 1,
+        "nombre": "Pavlova",
+        "inspirado_en": "Bob Semple",
+        "sprite": "res://assets/bob_semple.png",
+        "gato": "res://assets/gatos/pavlova.png",
+        "escotilla": [
+          36,
+          4
+        ],
+        "casco": 23,
+        "blindaje": {
+          "frente": 3,
+          "flanco": 2,
+          "trasera": 1
+        },
+        "movimiento": 3,
+        "moral": 6,
+        "mania": "imponente",
+        "mania_texto": "Imponente: es tan alto que tiene 1 menos de cobertura, pero al terminar su turno los enemigos pegados a él pierden 1 de moral del susto.",
+        "habilidades": [
+          "seis_ametralladoras",
+          "galpon",
+          "humo"
+        ],
+        "acciones": [
+          {
+            "nombre": "Seis ametralladoras",
+            "dano": 5,
+            "penetracion": 1,
+            "alcance": [
+              1,
+              3
+            ],
+            "baja_moral": 1
+          },
+          {
+            "nombre": "Arreglo de galpón",
+            "escudo": 3
+          }
+        ]
+      }
+    ],
+    "apoyo_aereo": "aereo_boomerang"
   }
 }

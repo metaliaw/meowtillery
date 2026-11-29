@@ -14,6 +14,8 @@ Referencias usadas (solo para proporciones; el dibujo es propio):
   - BT-42, StuG III G, KV-1, Strv m/42, L-60 (Strv m/40), Sav m/43 y M24 Chaffee: largo y
     alto públicos de cada uno y su tren de rodaje (cuántas ruedas y rodillos); el dibujo
     es propio, sin calcar fotos ni planos. Sin insignias nacionales.
+  - Sentinel AC3, Ram II y Bob Semple (Mancomunidad) y el avión CAC Boomerang: igual, largo
+    y alto públicos y su tren de rodaje; dibujo propio, sin insignias.
 
 Uso (desde la raíz del proyecto):  python tools/generar_sprites.py
 Escribe assets/<tanque>.png, assets/<tanque>_enemigo.png y tools/vista_previa.png.
@@ -47,6 +49,8 @@ PALETAS = {
     "verde_finlandes": {"dk": (46, 60, 42), "b": (78, 98, 66), "lt": (108, 128, 92), "hl": (144, 162, 122)},
     # Verde oliva sueco, más pardo.
     "verde_sueco": {"dk": (62, 64, 40), "b": (100, 102, 66), "lt": (132, 134, 92), "hl": (168, 168, 122)},
+    # Pardo caqui de la Mancomunidad (el «SCC 2» británico que usaban Canadá y Australia).
+    "caqui": {"dk": (74, 62, 42), "b": (114, 100, 68), "lt": (146, 132, 94), "hl": (182, 168, 126)},
 }
 
 
@@ -786,6 +790,125 @@ def chaffee(l):
     l.linea_h(51, 72, 12, "dk")
 
 
+# ---------------------------------------------------------------------------
+# Sentinel AC3 «Thunderbolt» (Australia): 6,3 m y 2,6 m. Casco y torreta fundidos de una
+# pieza (todo redondeado), 3 bogies de 2 ruedas con 3 rodillos de retorno, tracción
+# adelante y el 25 libras, corto y gordo, con el mantelete redondo. Casco x 15-64.
+# ---------------------------------------------------------------------------
+def sentinel(l):
+    l.oruga([(13, 22), (16, 19), (61, 19), (65, 21), (64, 24), (60, 27), (17, 27), (13, 24)],
+            [(17, 22), (61, 21), (61, 24), (18, 25)])
+    for a in (21, 34, 47):
+        l.rect(a - 1, 21, a + 6, 22, "dk")  # bogie
+        for x in (a, a + 5):
+            l.circulo(x, 24.8, 2.2, "goma")
+            l.circulo(x, 24.8, 1.2, "b")
+            l.circulo(x, 24.8, 0.5, "hl")
+        l.circulo(a + 2.5, 20.2, 0.9, "tlt")
+    l.piñon(61.5, 22, 2.8)
+    l.circulo(17, 22.5, 2.2, "t")
+    l.circulo(17, 22.5, 0.8, "dk")
+    # Casco fundido: lomo redondeado de punta a punta, sin esquinas.
+    for y in range(12, 21):
+        for x in range(14, 66):
+            if ((x + 0.5 - 39.5) / 26.0) ** 2 + ((y + 0.5 - 20.5) / 8.0) ** 2 <= 1:
+                l.poner(x, y, "b")
+    l.linea_h(26, 52, 12, "hl")
+    l.linea_h(15, 64, 19, "dk")
+    l.linea_h(18, 26, 16, "dk", 2)  # rejillas del motor
+    # Torreta fundida redonda.
+    for y in range(6, 13):
+        for x in range(25, 52):
+            if ((x + 0.5 - 38) / 13.0) ** 2 + ((y + 0.5 - 12.5) / 6.4) ** 2 <= 1:
+                l.poner(x, y, "b")
+    l.linea_h(32, 44, 6, "hl")
+    l.linea_h(26, 50, 11, "dk")
+    l.rect(31, 5, 35, 5, "lt")  # cúpula
+    # 25 libras: mantelete redondo, caño corto y freno de boca.
+    l.circulo(51, 9.5, 2.1, "lt")
+    l.linea_h(53, 66, 9, "lt")
+    l.linea_h(53, 66, 10, "dk")
+    l.rect(67, 8, 69, 11, "b")
+    l.linea_v(69, 8, 11, "dk")
+
+
+# ---------------------------------------------------------------------------
+# Ram II (Canadá): 5,8 m y 2,7 m, sobre el tren del M3 Lee: 3 bogies de 2 ruedas con el
+# rodillo de retorno arriba de cada uno, tracción adelante. Casco alto fundido con la
+# puerta lateral y torreta fundida con el 6 libras largo y fino. Casco x 17-62.
+# ---------------------------------------------------------------------------
+def ram(l):
+    l.oruga([(15, 22), (18, 19), (59, 19), (63, 21), (62, 24), (58, 27), (19, 27), (15, 24)],
+            [(19, 22), (59, 21), (59, 24), (20, 25)])
+    for a in (22, 34, 46):
+        l.poligono([(a - 1, 20), (a + 7, 20), (a + 8, 23), (a - 2, 23)], "dk")  # bogie VVSS
+        for x in (a, a + 6):
+            l.circulo(x, 25, 2.1, "goma")
+            l.circulo(x, 25, 1.1, "b")
+            l.circulo(x, 25, 0.5, "hl")
+        l.circulo(a + 3, 19.6, 0.9, "tlt")
+    l.piñon(59.5, 22, 2.8)
+    l.circulo(18.5, 22.5, 2.2, "t")
+    l.circulo(18.5, 22.5, 0.8, "dk")
+    # Casco alto: los lados rectos y el frente redondeado del fundido.
+    l.poligono([(16, 19), (16, 12), (50, 12), (56, 13), (60, 15), (62, 18), (62, 20), (16, 20)], "b")
+    l.linea_h(16, 50, 12, "hl")
+    for i in range(10):
+        l.poner(52 + i, 12 + (i * 6) // 10, "lt")
+    l.linea_h(16, 62, 19, "dk")
+    l.linea_h(18, 26, 14, "dk", 2)
+    l.rect(37, 14, 42, 17, "lt")  # puerta lateral
+    l.linea_v(42, 14, 17, "dk")
+    # Torreta fundida, redondeada.
+    for y in range(6, 13):
+        for x in range(26, 50):
+            if ((x + 0.5 - 37.5) / 11.5) ** 2 + ((y + 0.5 - 12.5) / 6.2) ** 2 <= 1:
+                l.poner(x, y, "b")
+    l.linea_h(33, 42, 6, "hl")
+    l.linea_h(27, 48, 11, "dk")
+    l.rect(32, 5, 36, 5, "lt")  # cúpula
+    l.rect(48, 8, 50, 11, "lt")
+    l.linea_v(50, 8, 11, "dk")
+    l.linea_h(51, 71, 9, "lt")
+    l.linea_h(51, 71, 10, "dk")
+
+
+# ---------------------------------------------------------------------------
+# Bob Semple (Nueva Zelanda): un tractor de oruga Caterpillar forrado en planchas de acero
+# corrugado. Unos 4,6 m de largo y muy alto (~3,5 m): una caja con las ondas verticales,
+# troneras para las Bren, una torretita arriba y la oruga chica de tractor. Casco x 22-58.
+# ---------------------------------------------------------------------------
+def bob_semple(l):
+    l.oruga([(21, 23), (23, 21), (57, 21), (60, 23), (59, 26), (57, 27), (23, 27), (21, 26)],
+            [(23, 23), (57, 23), (57, 25), (23, 25)])
+    for x in range(27, 54, 5):
+        l.circulo(x, 25.2, 1.3, "goma")  # rodillos chicos de tractor
+    l.circulo(24, 24, 2.0, "t")
+    l.circulo(24, 24, 0.7, "dk")
+    l.piñon(56.5, 23.5, 2.2)
+    # La caja: alta, con el frente apenas inclinado.
+    l.poligono([(22, 21), (22, 6), (52, 6), (57, 9), (58, 21)], "b")
+    # Acero corrugado: ondas verticales.
+    for x in range(23, 57, 2):
+        l.linea_v(x, 7, 19, "lt")
+    l.linea_h(22, 52, 6, "hl")
+    for i in range(5):
+        l.poner(52 + i, 6 + (i * 3) // 5, "hl")
+    l.linea_h(22, 58, 20, "dk")
+    l.linea_h(22, 58, 13, "dk")  # unión de las planchas
+    # Troneras para las ametralladoras.
+    for x in (28, 38, 48):
+        l.rect(x, 10, x + 2, 11, "sombra")
+        l.linea_h(x + 2, x + 4, 10, "tdk")  # caño de la Bren asomando
+    l.rect(54, 15, 55, 16, "sombra")
+    l.linea_h(56, 59, 15, "tdk")
+    # Torretita arriba con su ametralladora.
+    l.poligono([(32, 6), (33, 2), (43, 2), (44, 6)], "b")
+    l.linea_h(33, 43, 2, "hl")
+    l.rect(37, 1, 39, 1, "lt")
+    l.linea_h(44, 48, 4, "tdk")
+
+
 # nombre: (función, paleta, con estrella, genera variante gris _enemigo)
 TANQUES = {
     "sherman": (sherman, "verde_oliva", True, True),
@@ -806,6 +929,9 @@ TANQUES = {
     "l60": (l60, "verde_sueco", False, False),
     "savm43": (savm43, "verde_sueco", False, False),
     "chaffee": (chaffee, "verde_oliva", False, False),
+    "sentinel": (sentinel, "caqui", False, False),
+    "ram": (ram, "caqui", False, False),
+    "bob_semple": (bob_semple, "caqui", False, False),
 }
 
 
@@ -926,6 +1052,22 @@ def saab17(l):
     _helice(l, 75, cy + 1)
 
 
+# CAC Boomerang (Australia): caza chico y rechoncho con motor radial, cabina con marco
+# detrás del ala baja y cañones de 20 mm en el ala.
+def boomerang(l):
+    cy = 12
+    l.poligono([(6, 12), (14, 11), (36, 9), (58, 8), (69, 8), (73, 11), (73, 16), (69, 18), (56, 18), (32, 16), (12, 14), (6, 14)], "b")
+    l.linea_h(36, 58, 8, "hl")
+    l.linea_v(66, 9, 17, "dk")  # anillo del capó del radial
+    l.poligono([(38, 9), (41, 5), (52, 5), (55, 9)], "vidrio")
+    for x in (44, 49):
+        l.linea_v(x, 5, 8, "dk")
+    _cola(l, 6, cy)
+    l.poligono([(38, 15), (62, 15), (64, 17), (40, 18)], "lt")  # ala baja
+    l.linea_h(58, 67, 17, "tdk")  # cañón de 20 mm del ala
+    _helice(l, 76, cy + 1)
+
+
 AVIONES = {
     "typhoon": (typhoon, "verde_britanico"),
     "il2": (il2, "verde_sovietico"),
@@ -933,6 +1075,7 @@ AVIONES = {
     "cr42": (cr42, "arena"),
     "brewster": (brewster, "verde_finlandes"),
     "saab17": (saab17, "verde_sueco"),
+    "boomerang": (boomerang, "caqui"),
 }
 
 

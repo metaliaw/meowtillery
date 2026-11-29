@@ -549,6 +549,81 @@
     "texto": "+2 moral y +1 mov.\na todo el pelotón."
   },
   {
+    "id": "disparo_25lb",
+    "nombre": "Cañón de 25 libras",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 7,
+    "penetracion": 2,
+    "salpicadura": 1,
+    "alcance": [
+      1,
+      4
+    ],
+    "texto": "7 daño y 1 a los pegados.\nPerfora 2. Alc. 1-4."
+  },
+  {
+    "id": "disparo_6lb",
+    "nombre": "Cañón de 6 libras",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 6,
+    "penetracion": 3,
+    "alcance": [
+      1,
+      4
+    ],
+    "texto": "6 daño, perfora 3.\nAlcance 1-4."
+  },
+  {
+    "id": "seis_ametralladoras",
+    "batallon": "mancomunidad",
+    "nombre": "Seis ametralladoras",
+    "coste": 1,
+    "tipo": "ataque",
+    "dano": 6,
+    "penetracion": 2,
+    "baja_moral": 2,
+    "alcance": [
+      1,
+      3
+    ],
+    "sin_roce": true,
+    "texto": "6 daño y -2 moral al\nblanco. Perfora 2.\nAlcance 1-3, nunca roza."
+  },
+  {
+    "id": "sin_drama",
+    "batallon": "mancomunidad",
+    "nombre": "¡Sin drama!",
+    "coste": 0,
+    "tipo": "apoyo",
+    "moral": 2,
+    "escudo": 2,
+    "recarga": 2,
+    "texto": "+2 moral y +2 escudo\na este tanque."
+  },
+  {
+    "id": "kangaroo",
+    "batallon": "mancomunidad",
+    "nombre": "Kangaroo",
+    "coste": 1,
+    "tipo": "maniobra",
+    "movimiento": 2,
+    "radio": 1,
+    "recarga": 2,
+    "texto": "+2 de movimiento a\neste y a los pegados."
+  },
+  {
+    "id": "galpon",
+    "batallon": "mancomunidad",
+    "nombre": "Arreglo de galpón",
+    "coste": 1,
+    "tipo": "apoyo",
+    "repara": 5,
+    "recarga": 2,
+    "texto": "+5 vida a este tanque.\nLo arreglan con lo que\nhaya en el galpón."
+  },
+  {
     "id": "aereo_typhoon",
     "coste": 2,
     "tipo": "aereo",
@@ -623,5 +698,18 @@
     "dano": 9,
     "penetracion": 2,
     "texto": "Apoyo aéreo: al turno\nsiguiente, una bomba al\nmarcado: 9, perfora 2."
+  },
+  {
+    "id": "aereo_boomerang",
+    "coste": 2,
+    "tipo": "aereo",
+    "aereo": true,
+    "requiere_objetivo": true,
+    "nombre": "CAC Boomerang",
+    "avion": "res://assets/aviones/boomerang.png",
+    "dano": 7,
+    "penetracion": 2,
+    "salpicadura": 2,
+    "texto": "Apoyo aéreo: al turno\nsiguiente, 7 al marcado\ny 2 a sus pegados."
   }
 ]

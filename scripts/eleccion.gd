@@ -1,6 +1,7 @@
 extends Control
 ## Elegir batallón: una pestaña por batallón y, abajo, la carta grande del elegido con su
 ## lema, sus gatos, sus manías y sus cartas (con 6 batallones ya no caben todos en fila).
+## Las pestañas se angostan para que entren todas en el ancho de la carta.
 
 const Estilo := preload("res://scripts/estilo.gd")
 const Datos := preload("res://scripts/datos.gd")
@@ -59,7 +60,7 @@ func _ready() -> void:
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.toggle_mode = true
 		b.button_group = grupo
-		b.custom_minimum_size = Vector2(186, 0)
+		b.custom_minimum_size = Vector2(mini(186, (ANCHO_CARTA - 8 * (batallones.size() - 1)) / batallones.size()), 0)
 		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_stylebox_override("pressed", Estilo.caja(Color(batallones[id]["color"]), Estilo.TINTA, 4))
 		b.button_pressed = id == inicial
@@ -120,7 +121,8 @@ func _refrescar_arsenal() -> void:
 		_arsenal.add_child(b)
 
 
-## Rival: al azar o un batallón fijo. Si eliges el mismo que juegas, sale uno al azar.
+## Rival: al azar o un batallón fijo, en una lista desplegable (con 7 batallones los botones
+## ya no cabían). Si eliges el mismo que juegas, sale uno al azar.
 func _selector_rival() -> Control:
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 4)
@@ -130,23 +132,16 @@ func _selector_rival() -> Control:
 	var etiqueta := Label.new()
 	etiqueta.text = tr("Rival:")
 	fila.add_child(etiqueta)
-	var grupo := ButtonGroup.new()
-	var nombres := {"": tr("Al azar")}
-	var batallones: Dictionary = Partida.batallones()
-	for id in batallones:
-		nombres[id] = batallones[id]["nombre_corto"]
-	for id in nombres:
-		var b := Button.new()
-		b.text = nombres[id]
-		b.toggle_mode = true
-		b.button_group = grupo
-		b.custom_minimum_size = Vector2(0, 30)
-		b.add_theme_font_size_override("font_size", 15)
-		b.button_pressed = id == Partida.rival_elegido
-		b.toggled.connect(func(activo: bool):
-			if activo:
-				Partida.rival_elegido = id)
-		fila.add_child(b)
+	var ids: Array = [""] + Partida.batallones().keys()
+	var lista := OptionButton.new()
+	lista.custom_minimum_size = Vector2(200, 30)
+	lista.add_theme_font_size_override("font_size", 15)
+	lista.get_popup().add_theme_font_size_override("font_size", 16)
+	for id in ids:
+		lista.add_item(tr("Al azar") if id == "" else Partida.batallones()[id]["nombre_corto"])
+	lista.selected = maxi(ids.find(Partida.rival_elegido), 0)
+	lista.item_selected.connect(func(i: int): Partida.rival_elegido = ids[i])
+	fila.add_child(lista)
 	caja.add_child(_fila_mapas())
 	return caja
 

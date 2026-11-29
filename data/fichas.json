@@ -252,6 +252,48 @@
     "dato": "Tanque ligero, rápido y con un cañón de 75 mm liviano. Los primeros llegaron a Europa en diciembre de 1944, en plena batalla de las Ardenas. En el juego aparece perdido a mitad de batalla."
   },
   {
+    "id": "sentinel",
+    "nombre": "Sentinel AC3 «Thunderbolt»",
+    "pais": "Australia",
+    "anio": "1943",
+    "tripulacion": 4,
+    "peso": "unas 28 t",
+    "canon": "25 libras (88 mm)",
+    "blindaje": "65 mm (frente)",
+    "velocidad": "unos 48 km/h",
+    "sprite": "res://assets/sentinel.png",
+    "gato": "Lamington",
+    "dato": "Australia lo diseñó desde cero cuando no le llegaban tanques de Gran Bretaña. El casco era fundido en una sola pieza, algo muy difícil para la época. Del primer modelo (AC1) se hicieron 65; de este, con el cañón de 25 libras, se terminó un solo prototipo. Ninguno combatió."
+  },
+  {
+    "id": "ram",
+    "nombre": "Ram II",
+    "pais": "Canadá",
+    "anio": "1942",
+    "tripulacion": 5,
+    "peso": "unas 29 t",
+    "canon": "6 libras (57 mm)",
+    "blindaje": "76 mm (frente)",
+    "velocidad": "unos 40 km/h",
+    "sprite": "res://assets/ram.png",
+    "gato": "Nanaimo",
+    "dato": "Canadá hizo casi 2.000 y los usó para entrenar. Su mejor momento llegó después: les sacaron la torreta y los convirtieron en «Kangaroo», transportes blindados que llevaban soldados protegidos hasta el frente."
+  },
+  {
+    "id": "bob_semple",
+    "nombre": "Bob Semple",
+    "pais": "Nueva Zelanda",
+    "anio": "1941",
+    "tripulacion": 8,
+    "peso": "unas 25 t",
+    "canon": "sin cañón: 6 ametralladoras Bren",
+    "blindaje": "13 mm de acero corrugado",
+    "velocidad": "unos 13 km/h",
+    "sprite": "res://assets/bob_semple.png",
+    "gato": "Pavlova",
+    "dato": "Se hizo sobre un tractor de oruga con planchas de acero de techo, por si Japón invadía. Era tan alto y se movía tanto que casi no se podía disparar en marcha. Se hicieron 3, nunca combatieron y lleva el nombre del ministro que lo impulsó."
+  },
+  {
     "id": "typhoon",
     "avion": true,
     "nombre": "Hawker Typhoon",
@@ -340,5 +382,20 @@
     "sprite": "res://assets/aviones/saab17.png",
     "gato": "apoyo aéreo sueco",
     "dato": "Fue el primer avión de combate que fabricó Saab: un bombardero en picada. Para el invierno sueco se le podían poner esquís en vez de ruedas."
+  },
+  {
+    "id": "boomerang",
+    "avion": true,
+    "nombre": "CAC Boomerang",
+    "pais": "Australia",
+    "anio": "1942",
+    "tripulacion": 1,
+    "peso": "unas 3,7 t",
+    "armamento": "2 cañones y 4 ametralladoras",
+    "blindaje": "poco",
+    "velocidad": "unos 490 km/h",
+    "sprite": "res://assets/aviones/boomerang.png",
+    "gato": "apoyo aéreo de la Mancomunidad",
+    "dato": "Australia lo diseñó y lo construyó en pocos meses, con piezas de aviones que ya fabricaba. No era muy rápido, pero sí ágil, y se usó para apoyar a los soldados en tierra."
   }
 ]

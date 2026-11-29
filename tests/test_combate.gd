@@ -63,6 +63,7 @@ func _init() -> void:
 	_probar_ingles()
 	_probar_ia_cuidadosa()
 	load("res://tests/test_nordicos.gd").new(_comprobar).correr()  # finlandeses, suecos y el Chaffee
+	load("res://tests/test_mancomunidad.gd").new(_comprobar).correr()
 	print("\nTODO OK" if _fallos == 0 else "\n%d FALLOS" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
@@ -989,7 +990,7 @@ func _probar_trofeos() -> void:
 	DirAccess.remove_absolute(T.archivo)
 	T.free()
 	T2.free()
-	_comprobar(PartidaScript.batallones().size() == 6, "6 batallones para la gira mundial")
+	_comprobar(PartidaScript.batallones().size() == 7, "7 batallones para la gira mundial")
 
 
 func _probar_mapas_nuevos() -> void:

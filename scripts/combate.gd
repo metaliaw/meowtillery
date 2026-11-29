@@ -61,6 +61,8 @@ const TURNO_DADO := 3
 ## Evento del Chaffee perdido: al empezar este turno llega un M24 Chaffee (data/chaffee.json)
 ## y se une al bando con menos tanques en pie (al tuyo si hay empate, y siempre en Recluta).
 const TURNO_CHAFFEE := 5
+## Manía "canguro" (el Ram): escudo que le da al compañero pegado más dañado al cerrar su turno.
+const ESCUDO_CANGURO := 2
 ## Manía "sisu": con esta fracción de la vida o menos, no pierde moral por golpes y pega +1.
 const FRACCION_SISU := 1.0 / 3.0
 const ALCANCE_NIEBLA := 2
@@ -256,7 +258,8 @@ func lado_de_impacto(defensor: Dictionary, desde: Vector2i) -> String:
 		return "frente"
 	if -adelante > costado:
 		return "trasera"
-	return "flanco"
+	# Manía "fundido" (el Sentinel, casco de una sola pieza): el flanco aguanta como el frente.
+	return "frente" if defensor.get("mania") == "fundido" else "flanco"
 
 
 ## Dirección cardinal (eje dominante) para mirar desde una celda hacia otra.
@@ -388,12 +391,15 @@ func cobertura_de(u: Dictionary) -> int:
 	return mapa.cobertura(u["pos"]) + _perfil(u)
 
 
-## Cobertura que no depende del terreno: perfil bajo (Semovente), esquiva (Hellcat) y la
-## manía "bajito" (el StuG, quieto, es difícil de ver).
+## Cobertura que no depende del terreno: perfil bajo (Semovente), esquiva (Hellcat), la
+## manía "bajito" (el StuG, quieto, es difícil de ver) y la "imponente" (el Bob Semple, tan
+## alto que se ve de lejos: -1).
 func _perfil(u: Dictionary) -> int:
 	var extra := int(u.get("perfil_bajo", 0)) + _esquiva(u)
 	if u.get("mania") == "bajito" and not u.get("se_movio", false):
 		extra += 1
+	if u.get("mania") == "imponente":
+		extra -= 1
 	return extra
 
 
@@ -409,6 +415,14 @@ func _esquiva(u: Dictionary) -> int:
 func _cobertura_para(c: Dictionary, u: Dictionary) -> int:
 	var terreno := 0 if c.get("ignora_cobertura", false) else mapa.cobertura(u["pos"])
 	return terreno + _perfil(u)
+
+
+## Le quita moral a `u` (cartas con "baja_moral": susto, no daño). Nada si ya cayó.
+func _bajar_moral(u: Dictionary, cuanto: int) -> void:
+	if cuanto <= 0 or not vivo(u):
+		return
+	u["moral"] = maxi(u["moral"] - cuanto, 0)
+	_avisar(u, tr("-%d moral") % cuanto, "malo")
 
 
 ## Repara vida (sin pasar del máximo) y lo avisa con un texto verde.
@@ -595,6 +609,7 @@ func _aplicar(id: String, i_actor: int, i_objetivo: int) -> void:
 			_avisar(objetivo, tr("¡Roce!"), "malo")
 		_atacante = actor
 		golpear(objetivo, dano, int(c.get("penetracion", 0)), lado, _cobertura_para(c, objetivo))
+		_bajar_moral(objetivo, int(c.get("baja_moral", 0)))
 		var salpicadura := int(c.get("salpicadura", 0))
 		if salpicadura > 0:
 			for d in Mapa.DIRECCIONES:
@@ -985,9 +1000,7 @@ func _ataque_aereo(id: String, celda: Vector2i, bando: String) -> void:
 		_anotar(tr("  ¡El %s ataca a %s desde el aire!") % [c["nombre"], blanco["nombre"]])
 		_atacante = {"aereo": true} if bando == "aliado" else {}
 		golpear(blanco, int(c["dano"]), int(c.get("penetracion", 0)), "techo", 0)
-		if vivo(blanco) and c.has("baja_moral"):
-			blanco["moral"] = maxi(blanco["moral"] - int(c["baja_moral"]), 0)
-			_avisar(blanco, tr("-%d moral") % int(c["baja_moral"]), "malo")
+		_bajar_moral(blanco, int(c.get("baja_moral", 0)))
 	var salpicadura := int(c.get("salpicadura", 0))
 	if salpicadura > 0:
 		for u in victimas:
@@ -1314,6 +1327,34 @@ func _cerrar_turno_de(lista: Array) -> void:
 			if not mejor.is_empty():
 				_anotar(tr("%s repara a %s.") % [u["nombre"], mejor["nombre"]])
 				_reparar(mejor, 2)
+		if vivo(u) and u.get("mania") == "canguro":
+			# Se pone delante del compañero pegado más dañado.
+			var cubierto := {}
+			for otro in _pegados(u, u["bando"]):
+				if cubierto.is_empty() or otro["casco"] < cubierto["casco"]:
+					cubierto = otro
+			if not cubierto.is_empty():
+				cubierto["escudo"] += ESCUDO_CANGURO
+				_anotar(tr("%s cubre a %s: +%d escudo.") % [u["nombre"], cubierto["nombre"], ESCUDO_CANGURO])
+				_avisar(cubierto, tr("+%d escudo") % ESCUDO_CANGURO, "escudo")
+		if vivo(u) and u.get("mania") == "imponente":
+			var asustados := _pegados(u, "enemigo" if u["bando"] == "aliado" else "aliado")
+			if not asustados.is_empty():
+				_anotar(tr("%s asoma enorme y ruidoso: los enemigos pegados pierden 1 de moral.") % u["nombre"])
+			for otro in asustados:
+				_bajar_moral(otro, 1)
+
+
+## Tanques vivos de `bando` pegados (a 1 casilla) a `u`.
+func _pegados(u: Dictionary, bando: String) -> Array:
+	var res := []
+	for d in Mapa.DIRECCIONES:
+		var v := unidad_en(u["pos"] + d)
+		if v.get("bando") == bando:
+			var otro: Dictionary = (aliados if bando == "aliado" else enemigos)[v["indice"]]
+			if vivo(otro):
+				res.append(otro)
+	return res
 
 
 func _turno_enemigo() -> void:
@@ -1431,6 +1472,7 @@ func _atacar_como_enemigo(e: Dictionary, a: Dictionary) -> void:
 		"orientacion": e["orientacion"]})
 	golpear(objetivo, int(a["dano"]) + bonus_de_ataque(e, a, objetivo), int(a.get("penetracion", 0)),
 		lado_de_impacto(objetivo, e["pos"]), cobertura_de(objetivo))
+	_bajar_moral(objetivo, int(a.get("baja_moral", 0)))
 
 
 func _plan_simple(e: Dictionary, a: Dictionary, opciones: Dictionary) -> Dictionary:

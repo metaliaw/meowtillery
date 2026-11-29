@@ -73,7 +73,7 @@ godot --headless --path . -s tests/test_combate.gd
   gato que sigue en pie al ganar recibe una **medalla** (★, +2 de vida para el resto de la
   campaña), y tras cada victoria se elige una de 3 cartas para el Arsenal. Si pierdes,
   reintentas esa batalla. Se guarda sola en `user://campana.json`.
-- **Fichas técnicas.** Desde el menú: los 11 tanques y los 4 aviones con su sprite, datos reales
+- **Fichas técnicas.** Desde el menú: los 21 tanques y los 7 aviones con su sprite, datos reales
   (país, peso, cañón, blindaje, velocidad, cuántos se fabricaron) y un "¿Sabías que…?".
 - **Batallones y gatos.** Antes del combate se elige batallón y rival (o rival al azar).
   Todas las peleas son **3 contra 3**: **británico** (precisión y té), **soviético**
@@ -89,7 +89,11 @@ godot --headless --path . -s tests/test_combate.gd
   torreta y un KV-1 capturado; cartas *Motti* (+4 si otro tanque tuyo está a 2 del
   blanco), *Talvisota* (+3 de escudo a todos) y *Sauna*) y **sueco** (casco de cuero con
   gafas: Strv m/42, L-60 y Sav m/43; cartas *Fika* (+1 energía y moral, se sienta a tomar
-  café), *Primo Victoria* (una vez por batalla, 11 de daño) y *El león del norte*). Los
+  café), *Primo Victoria* (una vez por batalla, 11 de daño) y *El león del norte*) y de
+  la **Mancomunidad** (sombrero de ala doblada: el Sentinel australiano, el Ram canadiense
+  y el Bob Semple neozelandés, un tractor forrado en acero con 6 ametralladoras; cartas
+  *Seis ametralladoras* (-2 de moral y nunca roza), *Kangaroo* (+2 de movimiento a los
+  pegados), *¡Sin drama!* y *Arreglo de galpón*). Los
   nombres *Talvisota*, *Primo Victoria* y *El león del norte* son un guiño a Sabaton, la
   banda sueca de metal que canta historia militar (solo los títulos, sin letras).
   Cada tanque lo comanda un gato con una **manía** que cambia las reglas para él:
@@ -103,7 +107,10 @@ godot --headless --path . -s tests/test_combate.gd
   *retroceso* (después de disparar no se mueve más), *bajito* (quieto, +1 de cobertura),
   *sisu* (con un tercio de la vida, no pierde moral y pega +1), *neutral* (el primer
   golpe de la batalla le hace la mitad), *barras de torsión* (el terreno caro le cuesta
-  1 menos) y *artillero* (quieto, dispara 1 casilla más lejos).
+  1 menos), *artillero* (quieto, dispara 1 casilla más lejos), *casco fundido* (el flanco
+  aguanta como el frente), *canguro* (al final del turno, +2 de escudo al compañero
+  pegado más dañado) e *imponente* (1 menos de cobertura, pero los enemigos pegados
+  pierden 1 de moral al final de su turno).
   **Cada gato tiene sus propias cartas** (no hay mazo compartido): el cañón de su
   tanque, dos cartas propias y *Encarar*, que todos tienen. Se elige un tanque y abajo
   aparecen las suyas. Todos comparten 3 de energía por turno; cada carta se usa una
@@ -123,7 +130,7 @@ godot --headless --path . -s tests/test_combate.gd
   (soviético): 5 al blanco y 3 a los pegados. *P-47* (estadounidense): 7 y -1 de moral.
   *CR.42* (italiano): cuesta 1 y pega ya mismo, pero solo 5. *Brewster Buffalo*
   (finlandés, sin la insignia de la época): 6 y -2 de moral. *Saab 17* (sueco): una bomba
-  de 9. En **As** el rival también
+  de 9. *CAC Boomerang* (Mancomunidad): 7 al blanco y 2 a los pegados. En **As** el rival también
   tiene el suyo: desde el turno 3 marca con una mira roja la casilla de tu tanque más
   dañado y ataca al empezar su fase; si lo sacas de ahí, falla. Los aviones están en las
   fichas técnicas y se dibujan en `tools/generar_sprites.py` (`assets/aviones/`).
@@ -137,7 +144,7 @@ godot --headless --path . -s tests/test_combate.gd
   el mapa al revés (`data/chaffee.json`) y se une al bando con menos tanques en pie: al
   tuyo si hay empate, y siempre al tuyo en Recluta. Entra con un cartel animado. Sale en
   las batallas sueltas y desde la tercera batalla de la campaña. Trofeo *Un amigo perdido*.
-- **Trofeos.** 21 logros en `data/trofeos.json` (autoload `Trofeos`, guardados en
+- **Trofeos.** 22 logros en `data/trofeos.json` (autoload `Trofeos`, guardados en
   `user://trofeos.json`), con una vitrina en el menú. El combate avisa las hazañas con la
   señal `hazana` y la escena las anuncia al terminar la animación (cartel arriba de la
   pantalla, con su sonido). La copa se dibuja con `tools/generar_trofeo.py`.
@@ -272,8 +279,8 @@ del juego, y `docs/licencias/` lleva la licencia de la fuente y los créditos de
 
 ## Pendiente
 
-- Más batallones (francés, polaco…). Si suman más de 6, revisar que las pestañas de la
-  pantalla de batallón sigan cabiendo en 1280 px.
+- Más batallones (francés, polaco…). Ya son 7: si suman más de 8, revisar que las
+  pestañas de la pantalla de batallón sigan cabiendo en 1280 px.
 - Ojo con las fuentes de arte: los mapas de Dice Grimorium no publican licencia de uso
   comercial; usar arte propio o CC0 (p. ej. Kenney.nl).
 - Música.
@@ -284,7 +291,7 @@ del juego, y `docs/licencias/` lleva la licencia de la fuente y los créditos de
 Los tanques están **inspirados** en el Centurion Mk1, el Sherman Firefly, el Churchill
 Mk VII, el IS-2, el T-34-85, el M4 Sherman, el M18 Hellcat, el M26 Pershing, el M13/40,
 el Semovente da 75/18, el P26/40, el BT-42, el StuG III G, el KV-1, el Stridsvagn m/42, el
-Landsverk L-60, el Sav m/43 y el M24 Chaffee. Los Firefly, Churchill, IS-2, T-34-85, Hellcat, Pershing, M13/40, Semovente y los finlandeses, suecos y el Chaffee se dibujaron con medidas públicas generales, sin
+Landsverk L-60, el Sav m/43, el M24 Chaffee, el Sentinel AC3, el Ram II y el Bob Semple. Los Firefly, Churchill, IS-2, T-34-85, Hellcat, Pershing, M13/40, Semovente y los finlandeses, suecos, el Chaffee y los de la Mancomunidad se dibujaron con medidas públicas generales, sin
 calcar ningún plano ni foto. No llevan insignias nacionales ni políticas (los blindados
 y aviones finlandeses de la época usaban una esvástica azul: no se dibuja). La forma de un vehículo real no es el problema:
 lo protegido son los *dibujos y fotos concretos* de otros. Regla: usar las fuentes

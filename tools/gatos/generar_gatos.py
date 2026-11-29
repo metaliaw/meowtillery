@@ -3,7 +3,8 @@
 Usa muchi.py y pixlib.py (copiados del proyecto de Muchi, mismo autor) y cambia
 solo el pelaje, los ojos y el gorro: boina para el batallón británico, casco
 acolchado de tanquista (shlemofon) para el soviético, gorro de piel para el
-finlandés y casco de cuero con gafas para el sueco.
+finlandés, casco de cuero con gafas para el sueco y sombrero de ala doblada para la
+Mancomunidad.
 
 Cada hoja tiene el mismo formato que la de Muchi (cuadros de 32x32; filas idle,
 talk, happy, alert, angry), así que scripts/muchi.gd las anima igual.
@@ -87,6 +88,15 @@ GORROS = {
                             7: [(8, 13), (14, 17), (18, 23)]},
                   "vidrio": {6: [(9, 12), (19, 22)]}},
     },
+    # Sombrero de fieltro caqui de ala ancha con un lado doblado hacia arriba (el «slouch hat»
+    # australiano), con la banda de tela oscura. Sin la insignia del ala.
+    "slouch": {
+        "colores": {"G": (152, 130, 88), "H": (186, 164, 118), "X": (92, 74, 50)},
+        "forma": {2: (11, 20), 3: (10, 21), 4: [(5, 6), (9, 22)], 5: [(5, 7), (9, 22)],
+                  6: (6, 23), 7: (7, 23), 8: (7, 28)},
+        "luz": {3: (11, 14), 4: (10, 11)},
+        "insignia": [(7, c) for c in range(9, 23)],  # banda
+    },
     # Gorra de plato de oficial instructora: copa caqui, cinta oscura, visera negra e insignia dorada.
     "gorra": {
         "colores": {"G": (128, 112, 74), "H": (164, 146, 100), "X": (236, 196, 80)},
@@ -124,6 +134,10 @@ PELAJES = {
     "canela": {"O": (176, 112, 66), "L": (210, 150, 100), "D": (120, 70, 38)},
     "gris_atigrado": {"O": (140, 136, 128), "L": (176, 172, 164), "D": (88, 84, 80)},
     "azafran": {"O": (232, 176, 64), "L": (248, 208, 112), "D": (196, 134, 34)},
+    # Mancomunidad: Lamington chocolate (con pechera blanca, el coco del pastel), Nanaimo
+    # crema con rayas oscuras (las capas de la barra) y Pavlova blanca como el merengue.
+    "chocolate": {"O": (112, 72, 50), "L": (150, 106, 76), "D": (76, 46, 32)},
+    "nanaimo": {"O": (204, 176, 128), "L": (230, 208, 166), "D": (96, 64, 44)},
     # Bagel, el del Chaffee perdido: Maine Coon crema.
     "coon_crema": {"O": (214, 190, 150), "L": (236, 216, 182), "D": (168, 136, 96)},
     # Gris y blanco de pelo largo, como la gata Michi (sin rayas atigradas).
@@ -168,6 +182,9 @@ GATOS = {
     "kottbulle": ("gris_atigrado", "azul", "pansarhuva", [], "normal"),
     "lussekatt": ("azafran", "cobre", "pansarhuva", [], "normal"),
     "bagel": ("coon_crema", "ambar", "casco_m1", MARCAS_MELENA, "normal"),
+    "lamington": ("chocolate", "ambar", "slouch", [(12, 13, 18, "W"), (13, 12, 19, "W")], "normal"),
+    "nanaimo": ("nanaimo", "verde", "slouch", [], "normal"),
+    "pavlova": ("blanco", "azul", "slouch", [], "normal"),
 }
 
 
