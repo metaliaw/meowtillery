@@ -15,6 +15,10 @@ const RUTA_FUENTE := "res://assets/fuentes/PixelifySans.ttf"
 ## Atkinson Hyperlegible (Braille Institute, SIL OFL 1.1, ver assets/fuentes/OFL-Atkinson.txt):
 ## todo el texto normal. Está hecha para que no se confundan letras parecidas (I/l/1, O/0).
 const RUTA_FUENTE_LEGIBLE := "res://assets/fuentes/AtkinsonHyperlegible-Regular.ttf"
+## Noto Sans Symbols 2 (SIL OFL 1.1, ver assets/fuentes/OFL-NotoSymbols2.txt), recortada a
+## ▲ ▼ ★ ☆ ⚠: respaldo de las dos fuentes, que no traen esos símbolos (en la web no hay
+## fuentes del sistema que los tapen y salían como cuadritos).
+const RUTA_FUENTE_SIMBOLOS := "res://assets/fuentes/NotoSansSymbols2-recorte.ttf"
 ## Tamaño mínimo de letra: más chico ya cuesta leer.
 const TAM_MIN := 15
 
@@ -29,6 +33,7 @@ static func fuente() -> FontFile:
 		_fuente.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		_fuente.hinting = TextServer.HINTING_NONE
 		_fuente.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		_fuente.fallbacks = [load(RUTA_FUENTE_SIMBOLOS)]
 	return _fuente
 
 
@@ -38,6 +43,7 @@ static func fuente_legible() -> FontFile:
 		_fuente_legible = load(RUTA_FUENTE_LEGIBLE)
 		_fuente_legible.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 		_fuente_legible.hinting = TextServer.HINTING_LIGHT
+		_fuente_legible.fallbacks = [load(RUTA_FUENTE_SIMBOLOS)]
 	return _fuente_legible
 
 

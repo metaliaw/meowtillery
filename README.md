@@ -238,7 +238,7 @@ godot --headless --path . -s tests/test_combate.gd
 | `scripts/menu.gd`, `scripts/tutorial.gd` | Pantalla de inicio y tutorial de 10 páginas guiado por Muffy (instructora) y la teniente Michi (explica las cartas). |
 | `scripts/gato_animado.gd` | Anima a un gato desde su hoja de sprites. Por defecto, Muffy (`assets/muchi/`, el archivo conserva el nombre original del personaje; arte propio de la autora, todos los derechos reservados). |
 | `scripts/estilo.gd` | Estética común tipo Balatro: tapete, botones-carta, títulos. |
-| `assets/fuentes/` | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 (`OFL.txt`): se puede incluir y vender con el juego, siempre que la licencia vaya junto a la fuente. Se usa sin suavizado y solo en títulos y carteles grandes (`Estilo.fuente()`). El resto del texto usa [Atkinson Hyperlegible](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible) (Braille Institute, también SIL OFL 1.1, `OFL-Atkinson.txt`), suavizada y con un mínimo de 15 px (`Estilo.fuente_legible()`, `Estilo.TAM_MIN`): la pixelada chica costaba leerla. |
+| `assets/fuentes/` | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 (`OFL.txt`): se puede incluir y vender con el juego, siempre que la licencia vaya junto a la fuente. Se usa sin suavizado y solo en títulos y carteles grandes (`Estilo.fuente()`). El resto del texto usa [Atkinson Hyperlegible](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible) (Braille Institute, también SIL OFL 1.1, `OFL-Atkinson.txt`), suavizada y con un mínimo de 15 px (`Estilo.fuente_legible()`, `Estilo.TAM_MIN`): la pixelada chica costaba leerla. Los símbolos ▲ ★ ⚠, que ninguna de las dos trae, salen de un recorte de [Noto Sans Symbols 2](https://github.com/google/fonts/tree/main/ofl/notosanssymbols2) (SIL OFL 1.1, `OFL-NotoSymbols2.txt`) que se usa como respaldo. |
 | `assets/sonidos/` | Efectos CC0 (Kenney y OpenGameArt), incluidos maullidos y ronroneo. La voz de Michi (`michi_*.ogg`) es la de la gata de verdad, grabada por la autora (todos los derechos reservados). Origen de cada uno en `CREDITOS.txt`. Las grabaciones originales (`grabaciones/`) no se suben. |
 | `scripts/control_sonido.gd` | Barra de volumen y botón de silencio (menú y pausa). El ajuste se guarda en `user://ajustes.cfg`. |
 | `scripts/globo.gd` | Globo de diálogo de cómic con colita que apunta a quien habla (menú, tutorial, órdenes de Michi). |
@@ -270,7 +270,7 @@ godot --headless --path . --export-release "Web" docs/index.html
 
 Después de exportar la web, hacer commit de `docs/` y push: GitHub Pages se actualiza
 solo en ~1 minuto. `docs/.gdignore` evita que Godot importe esos archivos como parte
-del juego, y `docs/licencias/` lleva la licencia de la fuente y los créditos de sonido.
+del juego, y `docs/licencias/` lleva las licencias de las fuentes y los créditos de sonido.
 
 - **Windows:** un solo `.exe` con todo adentro. No está firmado, así que Windows avisa
   la primera vez ("Más información" → "Ejecutar de todas formas").
