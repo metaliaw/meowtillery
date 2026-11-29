@@ -897,7 +897,7 @@
         "acciones": [
           {
             "nombre": "Cañón de 25 libras",
-            "dano": 7,
+            "dano": 6,
             "penetracion": 2,
             "alcance": [
               1,
