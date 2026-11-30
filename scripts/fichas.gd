@@ -11,6 +11,7 @@ var _imagen: TextureRect
 var _titulo: Label
 var _datos: Label
 var _dato: Label
+var _desplazable_ficha: ScrollContainer
 
 
 func _ready() -> void:
@@ -58,16 +59,23 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fila.add_child(panel)
+	# La ficha más larga no cabe en 720 px: se desplaza dentro del panel en vez de empujar
+	# el botón Volver fuera de la pantalla.
+	var desplazable_ficha := ScrollContainer.new()
+	desplazable_ficha.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(desplazable_ficha)
+	_desplazable_ficha = desplazable_ficha
 	var ficha := VBoxContainer.new()
-	ficha.add_theme_constant_override("separation", 12)
-	panel.add_child(ficha)
+	ficha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ficha.add_theme_constant_override("separation", 10)
+	desplazable_ficha.add_child(ficha)
 	_titulo = Estilo.texto_en_papel("", 30)
 	ficha.add_child(_titulo)
 	_imagen = TextureRect.new()
 	_imagen.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_imagen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_imagen.custom_minimum_size = Vector2(80, 28) * 5
+	_imagen.custom_minimum_size = Vector2(80, 28) * 4
 	_imagen.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ficha.add_child(_imagen)
 	_datos = Estilo.texto_en_papel("", 18)
@@ -94,6 +102,7 @@ func _mostrar(i: int) -> void:
 	Trofeos.ficha_vista(i, _fichas.size())
 	_titulo.text = "%s  ·  %s, %s" % [f["nombre"], f["pais"], f["anio"]]
 	_imagen.texture = load(f["sprite"])
+	_desplazable_ficha.scroll_vertical = 0  # cada ficha empieza arriba
 	if f.get("avion", false):
 		_datos.text = tr("Tripulación: %d\nPeso: %s\nArmamento: %s\nBlindaje: %s\nVelocidad: %s\nEn el juego: %s (Veterano y As)") % [
 			int(f["tripulacion"]), f["peso"], f["armamento"], f["blindaje"], f["velocidad"], f["gato"]]

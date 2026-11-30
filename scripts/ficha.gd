@@ -10,6 +10,9 @@ extends PanelContainer
 const Estilo := preload("res://scripts/estilo.gd")
 ## Recorte de la cabeza del gato en su hoja (como en el tablero).
 const CABEZA := Rect2(3, 0, 26, 20)
+## Interlineado de los textos de la ficha (la fuente legible trae mucho aire entre líneas
+## y las dos fichas tienen que caber juntas en el panel).
+const INTERLINEADO := -6
 
 var _retrato: TextureRect
 var _atlas := AtlasTexture.new()
@@ -23,7 +26,10 @@ var _extra: Label
 
 
 func _init(color_acento: Color) -> void:
-	add_theme_stylebox_override("panel", Estilo.caja(Color(0, 0, 0, 0.22), color_acento, 2))
+	var marco := Estilo.caja(Color(0, 0, 0, 0.22), color_acento, 2)
+	marco.content_margin_top = 6  # cada píxel de alto cuenta: las dos fichas van juntas
+	marco.content_margin_bottom = 6
+	add_theme_stylebox_override("panel", marco)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 4)
 	add_child(caja)
@@ -60,7 +66,14 @@ func _init(color_acento: Color) -> void:
 	derecha.add_child(_barras)
 	_terreno = _etiqueta(derecha, 15, Estilo.PAPEL)
 
-	_mania = _etiqueta(caja, 15, Color(1, 1, 1, 0.85))
+	# La manía va con su nombre y la explicación completa al pasar el mouse: con las dos
+	# fichas, Michi y la vista previa, el texto entero no cabía en 720 px y escondía
+	# lo que planea el enemigo.
+	# Va bajo el terreno, en el hueco que deja el dibujo del blindaje (es más alto).
+	_mania = _etiqueta(derecha, 15, Color(1, 1, 1, 0.85))
+	_mania.mouse_filter = Control.MOUSE_FILTER_STOP
+	_mania.mouse_default_cursor_shape = Control.CURSOR_HELP
+	_mania.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # ya va traducida
 	_extra = _etiqueta(caja, 15, color_acento)
 
 
@@ -68,6 +81,7 @@ func _etiqueta(padre: Control, tam: int, color: Color, varias_lineas: bool = tru
 	var l := Label.new()
 	if varias_lineas:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_constant_override("line_spacing", INTERLINEADO)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.add_theme_font_size_override("font_size", tam)
 	l.add_theme_color_override("font_color", color)
@@ -101,8 +115,10 @@ func mostrar(u: Dictionary, combate, extra: String = "", resaltar: String = "") 
 	_terreno.text = tr("Terreno: %s%s") % [terreno["nombre"], tr(" (+%d de blindaje)") % cob if cob > 0 else ""]
 	if u.get("camuflado", false):
 		_terreno.text += tr(" · camuflado")
-	_mania.text = u.get("mania_texto", "")
-	_mania.visible = _mania.text != ""
+	var mania_completa := tr(u.get("mania_texto", "")) if u.get("mania_texto", "") != "" else ""
+	_mania.text = mania_completa.get_slice(": ", 0) + " (?)" if mania_completa != "" else ""
+	_mania.tooltip_text = mania_completa
+	_mania.visible = mania_completa != ""
 	if combate.nervioso(u):
 		extra = tr("Nervioso: pega 1 menos hasta que suba su moral") + ("\n" + extra if extra != "" else "")
 	if not vivo:
@@ -120,9 +136,13 @@ class Diagrama extends Control:
 	var blindaje: Dictionary = {}
 	var orientacion := Vector2i.RIGHT
 	var resaltar := ""
+	## El dibujo se pensó en 124 px; va a escala para que las dos fichas quepan en el panel.
+	## Los círculos con el número no se achican, para que se sigan leyendo.
+	const TAM := 104.0
+	const ESCALA := TAM / 124.0
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(124, 124)
+		custom_minimum_size = Vector2(TAM, TAM)
 
 	func configurar(b: Dictionary, o: Vector2i, lado: String) -> void:
 		blindaje = b
@@ -132,7 +152,7 @@ class Diagrama extends Control:
 
 	func _draw() -> void:
 		var c := size / 2
-		var d := Vector2(orientacion)
+		var d := Vector2(orientacion) * ESCALA
 		var p := Vector2(-d.y, d.x)
 		# Orugas, casco, torreta y cañón.
 		for lado in [-1.0, 1.0]:

@@ -98,19 +98,27 @@ func _construir_interfaz() -> void:
 	columna.add_theme_constant_override("separation", 12)
 	margen.add_child(columna)
 
-	_info = Label.new()
-	columna.add_child(_info)
-
 	var medio := HBoxContainer.new()
 	medio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	medio.add_theme_constant_override("separation", 16)
 	columna.add_child(medio)
 
+	# La línea de dificultad, turno y energía va solo sobre el tablero: así la columna
+	# derecha empieza arriba y le queda alto para Michi y las dos fichas enteras.
+	var izquierda := VBoxContainer.new()
+	izquierda.add_theme_constant_override("separation", 12)
+	medio.add_child(izquierda)
+	_info = Label.new()
+	_info.clip_text = true
+	_info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_info.custom_minimum_size = Vector2(1, 0)  # que el texto largo no ensanche el tablero
+	izquierda.add_child(_info)
+
 	_tablero = Tablero.new()
 	_tablero.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_tablero.celda_pulsada.connect(_al_pulsar_celda)
 	_tablero.animacion_terminada.connect(_refrescar)
-	medio.add_child(_tablero)
+	izquierda.add_child(_tablero)
 
 	# Columna derecha: Michi fija arriba y, debajo, fichas, vista previa y registro dentro
 	# de una caja con scroll propio. Así el texto largo nunca empuja la mano ni los botones.
@@ -129,7 +137,7 @@ func _construir_interfaz() -> void:
 	scroll.add_child(margen_scroll)
 	var lateral := VBoxContainer.new()
 	lateral.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lateral.add_theme_constant_override("separation", 10)
+	lateral.add_theme_constant_override("separation", 6)
 	margen_scroll.add_child(lateral)
 	# La teniente Michi, oficial al mando, con la orden del turno.
 	var fila_michi := HBoxContainer.new()
@@ -653,12 +661,16 @@ func _mostrar_prevision(id: String, i_botin: int = -1) -> void:
 	if motivo != "":
 		lineas.append(tr("No se puede jugar: ") + motivo)
 	_vista_previa.text = "\n".join(lineas)
+	_vista_previa.visible = true
 	_tablero.prevision = marcas
 	_tablero.queue_redraw()
 
 
+## Sin carta bajo el mouse no se muestra nada (el tutorial ya lo explica): ese espacio
+## hace falta para que las dos fichas quepan enteras, incluso con la orden de Michi.
 func _ocultar_prevision() -> void:
-	_vista_previa.text = tr("Pasa el mouse sobre una carta para ver qué haría.")
+	_vista_previa.text = ""
+	_vista_previa.visible = false
 	if not _tablero.prevision.is_empty():
 		_tablero.prevision = {}
 		_tablero.queue_redraw()
