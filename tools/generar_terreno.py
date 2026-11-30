@@ -205,10 +205,20 @@ def _cuerpo(carta, cara, sombra=None, luz=None, desfase=0):
                 carta.poner(x, y, cara)
 
 
+## Cuánto se nota la franja diagonal (1 = el color "sombra" entero). Con 84 casillas
+## repetidas, a contraste completo ensuciaba el tablero y tapaba las marcas de juego.
+FUERZA_FRANJA = 0.4
+
+
+def _mezclar(a, b, f):
+    return tuple(round(x + (y - x) * f) for x, y in zip(a, b))
+
+
 def carta_de_terreno(tipo, variante):
     t = TIPOS[tipo]
     carta = Carta()
-    _cuerpo(carta, t["cara"], t["sombra"], t["luz"], desfase=-4 + variante * 4)
+    sombra = _mezclar(t["cara"], t["sombra"], FUERZA_FRANJA)
+    _cuerpo(carta, t["cara"], sombra, t["luz"], desfase=-4 + variante * 4)
     palo = PALOS[tipo]
     carta.icono(palo, 6, 6, t)
     alto = len(palo)

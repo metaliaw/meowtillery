@@ -14,6 +14,8 @@ const Estilo := preload("res://scripts/estilo.gd")
 const Gato := preload("res://scripts/gato_animado.gd")
 const Globo := preload("res://scripts/globo.gd")
 const Ficha := preload("res://scripts/ficha.gd")
+const Carta := preload("res://scripts/carta.gd")
+const Leyenda := preload("res://scripts/leyenda_tablero.gd")
 const ControlSonido := preload("res://scripts/control_sonido.gd")
 
 const ESCENA_MENU := "res://scenes/menu.tscn"
@@ -30,6 +32,7 @@ var _ficha_actor: Ficha
 var _ficha_objetivo: Ficha
 var _registro: Label
 var _vista_previa: Label
+var _energia: HFlowContainer
 var _michi: Gato
 var _fila_michi: HBoxContainer
 var _orden: Globo
@@ -119,6 +122,7 @@ func _construir_interfaz() -> void:
 	_tablero.celda_pulsada.connect(_al_pulsar_celda)
 	_tablero.animacion_terminada.connect(_refrescar)
 	izquierda.add_child(_tablero)
+	izquierda.add_child(Leyenda.new())  # qué significa cada marca del tablero
 
 	# Columna derecha: Michi fija arriba y, debajo, fichas, vista previa y registro dentro
 	# de una caja con scroll propio. Así el texto largo nunca empuja la mano ni los botones.
@@ -173,8 +177,19 @@ func _construir_interfaz() -> void:
 	_cara_actor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_cara_actor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cara_actor.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cara_actor.custom_minimum_size = Vector2(78, 100)
-	abajo.add_child(_cara_actor)
+	_cara_actor.custom_minimum_size = Vector2(78, 72)
+	# Debajo de la cara, la energía del turno en monedas (las mismas del costo de las cartas).
+	var columna_cara := VBoxContainer.new()
+	columna_cara.add_theme_constant_override("separation", 2)
+	columna_cara.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	abajo.add_child(columna_cara)
+	columna_cara.add_child(_cara_actor)
+	_energia = HFlowContainer.new()
+	_energia.custom_minimum_size = Vector2(78, 0)
+	_energia.alignment = FlowContainer.ALIGNMENT_CENTER
+	_energia.add_theme_constant_override("h_separation", 0)
+	_energia.add_theme_constant_override("v_separation", 0)
+	columna_cara.add_child(_energia)
 	_mano = HBoxContainer.new()
 	_mano.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mano.add_theme_constant_override("separation", 8)
@@ -318,19 +333,9 @@ func _boton_botin(i_botin: int) -> Button:
 	var id: String = combate.botin[i_botin]
 	var c: Dictionary = combate.cartas[id]
 	var b := Button.new()
-	b.text = tr("BOTÍN · %s  [%d]
-%s") % [c["nombre"], int(c["coste"]), c["texto"]]
-	b.custom_minimum_size = Vector2(120, 100)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 15)
-	b.add_theme_stylebox_override("normal", Estilo.caja(Color("fff1c2"), Color("c8961e"), 3))
-	b.add_theme_stylebox_override("hover", Estilo.caja(Color("fff8dc"), Color("e0a82a"), 3))
-	var motivo := combate.motivo_botin(i_botin, actor_sel, objetivo_sel)
-	b.disabled = motivo != ""
+	Carta.vestir(b, c.get("tipo", ""), c["nombre"], int(c["coste"]), c["texto"], "",
+		combate.motivo_botin(i_botin, actor_sel, objetivo_sel), true)
 	b.set_meta("sonido", "carta")
-	b.tooltip_text = motivo if motivo != "" else tr("Botín de un solo uso. ") + c["texto"]
 	b.pressed.connect(combate.usar_botin.bind(i_botin, actor_sel, objetivo_sel))
 	b.mouse_entered.connect(_mostrar_prevision.bind(id, i_botin))
 	b.mouse_exited.connect(_ocultar_prevision)
@@ -475,7 +480,9 @@ func _refrescar() -> void:
 	_tablero.objetivo_pos = objetivo["pos"] if combate.vivo(objetivo) else Vector2i(-1, -1)
 	_tablero.movimiento = combate.casillas_de_movimiento(actor, actor["mov_restante"]) if jugando and combate.vivo(actor) else {}
 	_tablero.amenaza = combate.celdas_amenaza(objetivo) if jugando else {}
-	_tablero.alcance = _celdas_a_tiro(actor) if jugando and combate.vivo(actor) else {}
+	# Las casillas a tiro se marcan solo al pasar el mouse por una carta de ataque (ver
+	# _mostrar_prevision): siempre a la vista llenaban medio tablero de esquinas.
+	_tablero.alcance = {}
 	var ordenado: Dictionary = combate.aliados[combate.orden] if combate.orden >= 0 else {}
 	_tablero.orden_pos = ordenado["pos"] if jugando and not ordenado.is_empty() and combate.vivo(ordenado) else Vector2i(-1, -1)
 	# Peligro: tanques propios que los enemigos podrían destruir en su próxima fase.
@@ -522,10 +529,7 @@ func _refrescar() -> void:
 			_mano.add_child(_boton_carta(id))
 		for i in combate.botin.size():
 			_mano.add_child(_boton_botin(i))
-		# Con muchas cartas (botín incluido) la letra se achica para que la fila no crezca.
-		if _mano.get_child_count() > 5:
-			for carta in _mano.get_children():
-				(carta as Button).add_theme_font_size_override("font_size", 15)
+	_refrescar_energia()
 	_ocultar_prevision()
 	_refrescar_captura()
 
@@ -574,19 +578,18 @@ func _refrescar_orden(ordenado: Dictionary) -> void:
 
 
 ## Celdas que el tanque elegido alcanza con alguna de sus cartas de ataque disponibles.
-func _celdas_a_tiro(actor: Dictionary) -> Dictionary:
+## Casillas a las que `actor` llega con la carta de ataque `id`.
+func _celdas_a_tiro(actor: Dictionary, id: String) -> Dictionary:
 	var res := {}
-	var disponibles: Array = combate.cartas_de(actor_sel).filter(
-		func(id): return not actor.get("usadas", {}).has(id) and not actor.get("recargas", {}).has(id))
-	for id in disponibles + combate.botin:
+	if combate.cartas.has(id):
 		var c: Dictionary = combate.cartas[id]
-		if c.get("tipo") != "ataque":
-			continue
+		if c.get("tipo") != "ataque" or not combate.vivo(actor):
+			return res
+		var alc: Array = combate.alcance_de(c, actor)
 		for y in combate.mapa.alto:
 			for x in combate.mapa.ancho:
 				var celda := Vector2i(x, y)
 				var dist: int = Mapa.distancia(actor["pos"], celda)
-				var alc: Array = combate.alcance_de(c, actor)
 				if dist >= alc[0] and dist <= alc[1] and combate.ve_a(c, actor["pos"], celda):
 					res[celda] = true
 	return res
@@ -595,27 +598,34 @@ func _celdas_a_tiro(actor: Dictionary) -> Dictionary:
 func _boton_carta(id: String) -> Button:
 	var c: Dictionary = combate.cartas[id]
 	var b := Button.new()
-	# El coste puede depender del tanque elegido (manías).
-	b.text = tr("%s  [%d]\n%s") % [c["nombre"], combate.coste_de(c, combate.aliados[actor_sel]), c["texto"]]
+	var pie := ""
 	var recarga := int(c.get("recarga", 0))
 	if recarga > 0 and recarga < 50:  # recargas enormes = "una vez por batalla" (ya lo dice el texto)
-		b.text += tr("\nRecarga: %d turno%s") % [recarga, "" if recarga == 1 else "s"]
-	# Ancho repartido, texto en varias líneas y alto fijo: el texto no puede agrandar la carta
-	# (clip_text), así la fila de abajo nunca se corre.
-	b.custom_minimum_size = Vector2(120, 100)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 15)
-	var motivo := combate.motivo_uso(id, actor_sel, objetivo_sel)
-	b.disabled = motivo != ""
+		pie = (tr("\nRecarga: %d turno%s") % [recarga, "" if recarga == 1 else "s"]).strip_edges()
+	# Color del tipo, costo en moneda y, si no se puede jugar, el motivo a la vista.
+	# El coste puede depender del tanque elegido (manías).
+	Carta.vestir(b, c.get("tipo", ""), c["nombre"], combate.coste_de(c, combate.aliados[actor_sel]), c["texto"],
+		pie, combate.motivo_uso(id, actor_sel, objetivo_sel))
 	b.set_meta("sonido", "carta")
-	b.tooltip_text = motivo if motivo != "" else c["texto"]
 	b.pressed.connect(combate.usar.bind(id, actor_sel, objetivo_sel))
 	# Los botones deshabilitados también avisan el hover: así se ve por qué no se puede.
 	b.mouse_entered.connect(_mostrar_prevision.bind(id))
 	b.mouse_exited.connect(_ocultar_prevision)
 	return b
+
+
+## Monedas de energía: llenas las que quedan este turno, huecas las gastadas.
+func _refrescar_energia() -> void:
+	_vaciar(_energia)
+	var total := maxi(combate.energia, Combate.ENERGIA_POR_TURNO)
+	for i in total:
+		var m := Carta.Moneda.new()
+		m.apagada = i >= combate.energia
+		if total > 3:
+			m.radio = 9.0
+			m.custom_minimum_size = Vector2(19, 22)
+		_energia.add_child(m)
+	_energia.tooltip_text = tr("Energía: %d. Cada carta cuesta las monedas que dice arriba a la izquierda.") % combate.energia
 
 
 ## Al pasar el mouse sobre una carta: qué haría con el tanque y el blanco elegidos.
@@ -663,6 +673,7 @@ func _mostrar_prevision(id: String, i_botin: int = -1) -> void:
 	_vista_previa.text = "\n".join(lineas)
 	_vista_previa.visible = true
 	_tablero.prevision = marcas
+	_tablero.alcance = _celdas_a_tiro(actor, id)
 	_tablero.queue_redraw()
 
 
@@ -671,6 +682,9 @@ func _mostrar_prevision(id: String, i_botin: int = -1) -> void:
 func _ocultar_prevision() -> void:
 	_vista_previa.text = ""
 	_vista_previa.visible = false
+	if not _tablero.alcance.is_empty():
+		_tablero.alcance = {}
+		_tablero.queue_redraw()
 	if not _tablero.prevision.is_empty():
 		_tablero.prevision = {}
 		_tablero.queue_redraw()

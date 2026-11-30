@@ -15,10 +15,11 @@ signal animacion_terminada
 const TAM := 64
 ## Variantes por tipo de loseta (las genera tools/generar_terreno.py).
 const VARIANTES_TERRENO := 3
-const COLOR_MOVIMIENTO := Color(0.35, 0.65, 1.0, 0.35)
+const COLOR_MOVIMIENTO := Color(0.35, 0.65, 1.0, 0.28)
+const COLOR_PUNTO_MOVIMIENTO := Color("6fb6ff")
 const COLOR_AMENAZA := Color(1.0, 0.25, 0.25, 0.12)
 const COLOR_BORDE_AMENAZA := Color(0.9, 0.2, 0.25, 0.85)
-const COLOR_ALCANCE := Color(1.0, 0.88, 0.54, 0.7)
+const COLOR_ALCANCE := Color(1.0, 0.82, 0.3, 0.95)
 const COLOR_ACTOR := Color("ffe08a")
 const COLOR_OBJETIVO := Color("ff9eb5")
 const COLOR_FLECHA := Color("ffe08a")
@@ -425,8 +426,9 @@ func _draw() -> void:
 				_contorno_zona(celda, r)
 			if movimiento.has(celda):
 				draw_rect(r, COLOR_MOVIMIENTO)
+				_punto_movimiento(r, amenaza.has(celda))
 			if alcance.has(celda):
-				draw_rect(r.grow(-5), COLOR_ALCANCE, false, 2.0)
+				_esquinas(r.grow(-5), COLOR_ALCANCE)
 			if not con_textura:
 				draw_rect(r, Color(0, 0, 0, 0.18), false, 1.0)
 
@@ -691,6 +693,27 @@ func _dibujar_killcam(fuente: Font) -> void:
 
 
 ## Dibuja los lados de la celda que dan hacia afuera de la zona de amenaza.
+## "Puedes ir aquí": punto azul en el centro. Con anillo rojo si el enemigo elegido te
+## alcanzaría ahí (así no hace falta adivinar qué color le gana a cuál cuando se mezclan).
+func _punto_movimiento(r: Rect2, amenazada: bool) -> void:
+	var c := r.get_center()
+	if amenazada:
+		draw_circle(c, 9.0, COLOR_BORDE_AMENAZA)
+	draw_circle(c, 6.5, COLOR_TINTA)
+	draw_circle(c, 5.0, COLOR_PUNTO_MOVIMIENTO)
+
+
+## "A tiro de tus cartas": solo las cuatro esquinas, para no llenar el tablero de cuadros.
+func _esquinas(r: Rect2, color: Color) -> void:
+	var largo := 10.0
+	for esquina in [[r.position, Vector2(1, 1)], [Vector2(r.end.x, r.position.y), Vector2(-1, 1)],
+			[r.end, Vector2(-1, -1)], [Vector2(r.position.x, r.end.y), Vector2(1, -1)]]:
+		var p: Vector2 = esquina[0]
+		var s: Vector2 = esquina[1]
+		draw_line(p, p + Vector2(s.x * largo, 0), color, 3.0)
+		draw_line(p, p + Vector2(0, s.y * largo), color, 3.0)
+
+
 func _contorno_zona(celda: Vector2i, r: Rect2) -> void:
 	var a := r.position + Vector2(2, 2)
 	var b := r.position + Vector2(TAM - 2, 2)

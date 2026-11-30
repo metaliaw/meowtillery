@@ -183,12 +183,18 @@ godot --headless --path . -s tests/test_combate.gd
   de que Michi tome el mando (y viene segura si lleva 3 batallas sin aparecer). Su manía,
   *mandona*: cada turno ordena a un tanque que ataque (se marca con "!"). Si obedece,
   +1 de energía el turno siguiente; si no, ese tanque pierde 1 de moral.
-- **Fase del jugador.** Clic en un tanque tuyo para elegirlo: en azul, a dónde puede
-  moverse. Clic en una casilla azul para moverlo (puedes repartir su movimiento en
-  varios pasos). Clic en un enemigo para elegirlo como blanco: en rojo, lo que puede
-  atacar en su fase. El marco amarillo muestra las casillas a tiro de tus cartas.
-- **Cartas.** El pelotón comparte 3 de energía y una mano de 5 cartas por turno.
-  Las cartas de ataque tienen **alcance** (distancia en casillas). Al pasar el mouse
+- **Fase del jugador.** Clic en un tanque tuyo para elegirlo: las casillas azules con
+  un punto son a dónde puede moverse (el punto lleva anillo rojo si ahí te alcanza el
+  enemigo elegido). Clic en una casilla azul para moverlo (puedes repartir su movimiento
+  en varios pasos). Clic en un enemigo para elegirlo como blanco: el contorno rojo es lo
+  que puede atacar en su fase. Al pasar el mouse por una carta de ataque, esquinas
+  amarillas marcan las casillas a tiro de esa carta. Una leyenda bajo el tablero lo
+  recuerda.
+- **Cartas.** El pelotón comparte 3 de energía (las monedas bajo la cara del gato) y una
+  mano de 5 cartas por turno. Cada carta lleva su costo en una moneda y el color de su
+  tipo: rojo ataque, azul defensa, verde apoyo, naranja maniobra, morado avión y dorado
+  botín. Si no se puede jugar, en vez de lo que hace dice por qué (fuera de alcance,
+  recargando, sin energía…). Las cartas de ataque tienen **alcance** (distancia en casillas). Al pasar el mouse
   sobre una carta se ve qué haría: el daño sobre cada enemigo afectado (en rojo si lo
   derriba), la cuenta del blindaje y cuánto entraría por frente, flanco y trasera.
 - **Orientación y blindaje.** Cada tanque mira hacia donde dio su último paso (la

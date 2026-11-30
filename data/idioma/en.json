@@ -144,8 +144,6 @@
  "Reiniciar o salir pierde la batalla en curso.": "Restarting or leaving loses the current battle.",
  "¡Botín!": "Loot!",
  "Derribaste a %s. Quédate con una de sus cartas:\nse usa una vez y cualquier tanque tuyo la puede jugar.\nSi no la usas, se guarda en tu Arsenal.": "You knocked out %s. Keep one of their cards:\nit's used once and any of your tanks can play it.\nIf you don't use it, it goes to your Arsenal.",
- "BOTÍN · %s  [%d]\n%s": "LOOT · %s  [%d]\n%s",
- "Botín de un solo uso. ": "Single-use loot. ",
  "¿Terminar el turno?": "End the turn?",
  "Terminar de todos modos": "End it anyway",
  "Todavía te queda %d tanque con cartas por usar: %s.\nTe queda %d de energía.": "You still have %d tank with cards to use: %s.\nYou have %d energy left.",
@@ -678,5 +676,17 @@
  "Termina la campaña con la Mancomunidad.": "Finish the campaign with the Commonwealth.",
  "  ¡Cayó %s! Sus compañeros se asustan.": "  %s is down! Their teammates get scared.",
  "%s se calma: +%d moral.": "%s calms down: +%d morale.",
- "Nervioso: pega 1 menos hasta que suba su moral": "Nervous: hits 1 less until its morale goes up"
+ "Nervioso: pega 1 menos hasta que suba su moral": "Nervous: hits 1 less until its morale goes up",
+ "Ataque": "Attack",
+ "Defensa": "Defense",
+ "Apoyo": "Support",
+ "Maniobra": "Maneuver",
+ "Avión": "Plane",
+ "Energía: %d. Cada carta cuesta las monedas que dice arriba a la izquierda.": "Energy: %d. Each card costs the coins shown in its top-left corner.",
+ "Puedes ir": "You can go",
+ "Alcance del enemigo elegido": "Chosen enemy's reach",
+ "A tiro de la carta": "In the card's range",
+ "Te pueden derribar": "You could be knocked out",
+ "BOTÍN": "LOOT",
+ "Botín de un solo uso": "One-use loot"
 }
