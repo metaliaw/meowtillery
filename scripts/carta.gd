@@ -81,6 +81,47 @@ static func vestir(b: Button, tipo: String, nombre: String, coste: int, cuerpo: 
 		que_hace.max_lines_visible = 3
 
 
+## Versión chica para el Arsenal (un botón que se marca para llevar la carta): borde del
+## color del tipo, la moneda, el nombre y un ✓ si va elegida. Lo que hace, al pasar el mouse.
+static func chip(b: Button, tipo: String, nombre: String, coste: int, cuerpo: String, elegida: bool) -> void:
+	var color: Color = color_de(tipo)
+	b.text = ""
+	b.toggle_mode = true
+	b.button_pressed = elegida
+	b.custom_minimum_size = Vector2(0, 40)
+	var fondo := Color("ffd166") if elegida else Color("fff1c2")
+	for estado in ["normal", "pressed"]:
+		b.add_theme_stylebox_override(estado, _borde_chip(fondo, color, elegida))
+	for estado in ["hover", "hover_pressed"]:
+		b.add_theme_stylebox_override(estado, _borde_chip(fondo.lightened(0.25), color, elegida))
+	b.tooltip_text = "%s · %s" % [tr_tipo(tipo, false), cuerpo.replace("\n", " ")]
+	var fila := HBoxContainer.new()
+	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fila.add_theme_constant_override("separation", 6)
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fila.offset_left = 8
+	fila.offset_right = -8
+	b.add_child(fila)
+	var moneda := Moneda.new()
+	moneda.valor = coste
+	fila.add_child(moneda)
+	var titulo := _texto(fila, ("✓ " if elegida else "") + nombre, Estilo.TINTA)
+	titulo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	titulo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	titulo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# El botón no sabe el ancho de sus hijos: se lo pedimos según el nombre.
+	var fuente := b.get_theme_font("font")
+	var ancho := fuente.get_string_size(titulo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.TAM_MIN).x
+	b.custom_minimum_size.x = ancho + 24 + 6 + 20
+
+
+static func _borde_chip(fondo: Color, color: Color, elegida: bool) -> StyleBoxFlat:
+	var s := Estilo.caja(fondo, Estilo.TINTA if elegida else color, 3)
+	s.border_width_left = 7
+	return s
+
+
 static func tr_tipo(tipo: String, botin: bool) -> String:
 	if botin:
 		return TranslationServer.translate("Botín de un solo uso")

@@ -125,13 +125,8 @@ func _refrescar_arsenal() -> void:
 	for i in Partida.arsenal.size():
 		var id: String = Partida.arsenal[i]
 		var b := Button.new()
-		b.text = _cartas[id]["nombre"] if _cartas.has(id) else id
-		b.toggle_mode = true
-		b.button_pressed = Partida.llevar.has(i)
-		b.custom_minimum_size = Vector2(0, 40)
-		b.add_theme_font_size_override("font_size", 15)
-		b.add_theme_stylebox_override("normal", Estilo.caja(Color("fff1c2"), Color("c8961e"), 3))
-		b.add_theme_stylebox_override("pressed", Estilo.caja(Color("ffd166"), Estilo.TINTA, 3))
+		var c: Dictionary = _cartas.get(id, {"nombre": id, "coste": 0, "texto": ""})
+		Carta.chip(b, c.get("tipo", ""), c["nombre"], int(c["coste"]), c["texto"], Partida.llevar.has(i))
 		b.toggled.connect(func(_activo: bool):
 			Partida.alternar_llevar(i)
 			_refrescar_arsenal.call_deferred())

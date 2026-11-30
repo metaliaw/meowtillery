@@ -316,12 +316,9 @@ Si no la usas, se guarda en tu Arsenal.") % captura["de"]
 	for id in captura["opciones"]:
 		var c: Dictionary = combate.cartas[id]
 		var b := Button.new()
-		b.text = "%s  [%d]
-%s" % [c["nombre"], int(c["coste"]), c["texto"]]
-		b.custom_minimum_size = Vector2(240, 110)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 15)
+		# Igual que en la mano: color del tipo y moneda (dorada, porque será botín).
+		Carta.vestir(b, c.get("tipo", ""), c["nombre"], int(c["coste"]), c["texto"], "", "", true)
+		b.custom_minimum_size.x = 220
 		b.set_meta("sonido", "carta")
 		b.pressed.connect(func(): combate.elegir_botin(id))
 		_opciones_captura.add_child(b)
