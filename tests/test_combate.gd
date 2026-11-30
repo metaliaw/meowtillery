@@ -64,6 +64,7 @@ func _init() -> void:
 	_probar_ia_cuidadosa()
 	load("res://tests/test_nordicos.gd").new(_comprobar).correr()  # finlandeses, suecos y el Chaffee
 	load("res://tests/test_mancomunidad.gd").new(_comprobar).correr()
+	load("res://tests/test_moral.gd").new(_comprobar).correr()
 	print("\nTODO OK" if _fallos == 0 else "\n%d FALLOS" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 

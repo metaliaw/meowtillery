@@ -4,7 +4,8 @@ extends PanelContainer
 ##  - dibujo del tanque visto desde arriba, girado hacia donde mira, con el blindaje
 ##    de cada lado en círculos de color (rojo = delgado, verde = grueso). El lado por
 ##    donde le estás apuntando se marca con un anillo amarillo;
-##  - barras de casco y moral, puntos de movimiento, escudo, terreno y manía.
+##  - barras de casco y moral (naranja si está nervioso), puntos de movimiento, escudo,
+##    terreno y manía.
 
 const Estilo := preload("res://scripts/estilo.gd")
 ## Recorte de la cabeza del gato en su hoja (como en el tablero).
@@ -102,6 +103,8 @@ func mostrar(u: Dictionary, combate, extra: String = "", resaltar: String = "") 
 		_terreno.text += tr(" · camuflado")
 	_mania.text = u.get("mania_texto", "")
 	_mania.visible = _mania.text != ""
+	if combate.nervioso(u):
+		extra = tr("Nervioso: pega 1 menos hasta que suba su moral") + ("\n" + extra if extra != "" else "")
 	if not vivo:
 		extra = tr("Fuera de combate · el gato escapó a salvo")
 	_extra.text = extra
@@ -176,6 +179,7 @@ class Barras extends Control:
 	var mov_max := 0
 	var aliado := true
 	var panico := false
+	var nervioso := false
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(190, 66)
@@ -190,6 +194,7 @@ class Barras extends Control:
 		mov = u["mov_restante"] if aliado else u["movimiento"]
 		mov_max = u["movimiento"]
 		panico = combate.en_panico(u)
+		nervioso = combate.nervioso(u)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -198,7 +203,7 @@ class Barras extends Control:
 		_barra(fuente, 0, tr("Vida"), float(casco) / casco_max, Color("7ee08a") if aliado else Color("ff7a7a"),
 			"%d/%d" % [casco, casco_max], ancho_barra)
 		var texto_moral := tr("¡PÁNICO!") if panico else "%d/%d" % [moral, moral_max]
-		_barra(fuente, 21, tr("Moral"), float(moral) / moral_max, Color("e84a5f") if panico else Color("ffd166"),
+		_barra(fuente, 21, tr("Moral"), float(moral) / moral_max, Color("e84a5f") if panico else (Color("ff9f43") if nervioso else Color("ffd166")),
 			texto_moral, ancho_barra)
 		draw_string(fuente, Vector2(0, 54), tr("Mover"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Estilo.PAPEL)
 		for i in mov_max:

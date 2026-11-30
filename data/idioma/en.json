@@ -234,7 +234,7 @@
  "Y ella es la teniente Michi, que explica las cartas. A veces aparece en batalla de inspección sorpresa y da órdenes: obedécela. Y un consejo: no intentes hacerle cariño.": "And this is Lieutenant Michi, who explains the cards. Sometimes she shows up in battle for a surprise inspection and gives orders: obey her. And a tip: don't try to pet her.",
  "Escucha bien, recluta, que no lo voy a repetir. Cada gato tiene sus propias cartas: elige un tanque y abajo verás las suyas, con la cara de su gato. Todos comparten 3 de energía por turno; cada carta se usa una vez por turno y algunas necesitan recargar. Elige el blanco con clic en un enemigo y pasa el mouse sobre una carta para ver el daño. ¿Entendido? Bien.": "Listen up, recruit, I won't say it twice. Every cat has its own cards: pick a tank and you'll see them below, with its cat's face. Everyone shares 3 energy per turn; each card is used once per turn and some need to reload. Pick the target by clicking an enemy and hover over a card to see the damage. Understood? Good.",
  "El enemigo avisa lo que va a hacer. No es amabilidad, es pura torpeza. Elígelo y verás en rojo hasta dónde pega. Y apunta bien: si le disparas a uno que no tienes enfrente, pierdes 2 de daño. Usa Encarar primero, que además le da tu frente blindado. Y no me hagas pasar vergüenza.": "The enemy announces what it's going to do. That's not kindness, it's pure clumsiness. Select it and you'll see in red how far it can hit. And aim well: if you shoot one that isn't in front of you, you lose 2 damage. Use Face Target first, which also turns your armored front to it. And don't embarrass me.",
- "La moral. Cada tanque tiene 5. Si te pegan fuerte, la tripulación se asusta; con 0 entra en pánico y no dispara. La Hora del té de Earl Grey la levanta. Yo no necesito té: yo nací con la moral alta.": "Morale. Each tank has 5. If you get hit hard, the crew gets scared; at 0 it panics and won't shoot. Earl Grey's Tea Time raises it. I don't need tea: I was born with high morale.",
+ "La moral. Cada tanque tiene 5. Baja si te pegan fuerte o si cae un compañero (más si estaba pegado). Con 1 la tripulación está nerviosa y pega 1 menos; con 0 entra en pánico y pierde el turno, aunque después se calma. La Hora del té de Earl Grey la levanta. Yo no necesito té: yo nací con la moral alta.": "Morale. Every tank has 5. It drops when you take a hard hit or when a teammate goes down (more if they were right next to you). At 1 the crew gets nervous and hits 1 less; at 0 they panic and lose their turn, though they calm down afterwards. Earl Grey's Tea Time raises it. I don't need tea: I was born with high morale.",
  "Muffy, instructora": "Muffy, instructor",
  "VITRINA DE TROFEOS": "TROPHY CASE",
  "Tienes %d de %d trofeos.": "You have %d of %d trophies.",
@@ -676,5 +676,8 @@
  "apoyo aéreo de la Mancomunidad": "Commonwealth air support",
  "Australia lo diseñó y lo construyó en pocos meses, con piezas de aviones que ya fabricaba. No era muy rápido, pero sí ágil, y se usó para apoyar a los soldados en tierra.": "Australia designed and built it in a few months, using parts from planes it already made. It wasn't very fast, but it was agile, and it was used to support soldiers on the ground.",
  "Campaña de la Mancomunidad": "Commonwealth campaign",
- "Termina la campaña con la Mancomunidad.": "Finish the campaign with the Commonwealth."
+ "Termina la campaña con la Mancomunidad.": "Finish the campaign with the Commonwealth.",
+ "  ¡Cayó %s! Sus compañeros se asustan.": "  %s is down! Their teammates get scared.",
+ "%s se calma: +%d moral.": "%s calms down: +%d morale.",
+ "Nervioso: pega 1 menos hasta que suba su moral": "Nervous: hits 1 less until its morale goes up"
 }

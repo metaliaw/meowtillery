@@ -204,9 +204,11 @@ godot --headless --path . -s tests/test_combate.gd
 - **Mapas.** Pradera (`data/mapa.json`), colinas, bosque, ciudad, desierto y río
   (`data/mapas/`). En batalla suelta se elige uno o al azar; la campaña usa colinas y
   bosque (Recluta), desierto y río (Veterano) y la ciudad (As, la final).
-- **Moral.** Cada impacto de 5 o más baja 1 de moral. Con 0 la tripulación entra en
-  pánico y ese tanque no puede atacar (*Arenga* la recupera). Un enemigo en pánico
-  pierde su turno y se recupera.
+- **Moral.** Cada impacto de 5 o más baja 1 de moral, y cuando cae un tanque sus
+  compañeros pierden 1 (2 los que estaban pegados a él). Con 1 la tripulación
+  está **nerviosa** y pega 1 menos (la barra de moral se pone naranja). Con 0 entra en
+  pánico: pierde el turno (el tuyo no puede atacar) y al cerrarlo se calma con 3 de
+  moral. Vale igual para los dos bandos. *Arenga*, *Té*, *Fika* y compañía la suben.
 - **Terminar turno.** El botón cuenta cuántos tanques todavía pueden jugar alguna carta
   (Encarar no cuenta); si quedan, pregunta antes de terminar ("Terminar de todos modos").
 - **Intenciones a la vista.** Sobre cada enemigo hay un cartelito con lo que hará:

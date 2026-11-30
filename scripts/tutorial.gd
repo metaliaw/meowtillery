@@ -52,7 +52,7 @@ const PAGINAS := [
 	},
 	{
 		"habla": "michi",
-		"texto": "La moral. Cada tanque tiene 5. Si te pegan fuerte, la tripulación se asusta; con 0 entra en pánico y no dispara. La Hora del té de Earl Grey la levanta. Yo no necesito té: yo nací con la moral alta.",
+		"texto": "La moral. Cada tanque tiene 5. Baja si te pegan fuerte o si cae un compañero (más si estaba pegado). Con 1 la tripulación está nerviosa y pega 1 menos; con 0 entra en pánico y pierde el turno, aunque después se calma. La Hora del té de Earl Grey la levanta. Yo no necesito té: yo nací con la moral alta.",
 		"anim": "angry",
 	},
 	{

@@ -29,8 +29,14 @@ const ENERGIA_POR_TURNO := 3
 const CARTAS_POR_TURNO := 5
 ## Un impacto que deja al menos este daño en el casco baja 1 de moral.
 const DANO_QUE_BAJA_MORAL := 5
-## Un enemigo en pánico pierde su turno y recupera esta moral.
+## Un tanque en pánico (de cualquier bando) pierde su turno y al cerrarlo recupera esta moral.
 const MORAL_RECUPERADA_EN_PANICO := 3
+## Con esta moral (o menos, sin llegar a 0) la tripulación está nerviosa: pega 1 menos.
+const MORAL_NERVIOSO := 1
+## Cuando cae un compañero, el resto de su bando pierde esta moral; los que estaban
+## pegados a él, la de PEGADOS.
+const MORAL_POR_CAIDO := 1
+const MORAL_POR_CAIDO_PEGADOS := 2
 ## Máximo de enemigos que actúan por turno; los demás quedan en reserva. Así un bando
 ## de 4 tanques (soviético) no tiene más acciones que tus 3 de energía, pero sí más cuerpos.
 const ACCIONES_ENEMIGAS_MAX := 3
@@ -201,6 +207,11 @@ func vivo(u: Dictionary) -> bool:
 
 func en_panico(u: Dictionary) -> bool:
 	return u["moral"] <= 0
+
+
+## Nervioso: poca moral pero sin llegar al pánico. Pega 1 menos (ver bonus_de_ataque).
+func nervioso(u: Dictionary) -> bool:
+	return vivo(u) and u["moral"] > 0 and u["moral"] <= MORAL_NERVIOSO
 
 
 ## {"bando": "aliado"|"enemigo", "indice": i} de la unidad viva en la celda, o {}.
@@ -745,6 +756,8 @@ func golpear(u: Dictionary, dano: int, penetracion: int, lado: String, cobertura
 		if u["bando"] == "enemigo":
 			_hazanas_de_derribo(u, lado)
 	_anotar(texto)
+	if not vivo(u):
+		_companero_caido(u)
 	if salvado:
 		_anotar(tr("  ¡%s se salva por los bigotes! Queda con 1 de vida.") % u["nombre"])
 	if u.get("mania") == "dramatico" and vivo(u) and i["al_casco"] >= DANO_QUE_BAJA_MORAL:
@@ -759,6 +772,20 @@ func golpear(u: Dictionary, dano: int, penetracion: int, lado: String, cobertura
 		_anotar(tr("  ¡%s saca su sisu! Ya no pierde moral por golpes y pega +1.") % u["nombre"])
 		_avisar(u, tr("¡Sisu!"), "moral")
 	return i["al_casco"]
+
+
+## Cae `u`: sus compañeros se asustan. Todos pierden MORAL_POR_CAIDO y los que
+## estaban pegados a él, MORAL_POR_CAIDO_PEGADOS.
+func _companero_caido(u: Dictionary) -> void:
+	var pegados := _pegados(u, u["bando"])
+	var propios: Array = (aliados if u["bando"] == "aliado" else enemigos).filter(
+		func(x): return vivo(x) and not is_same(x, u))
+	if propios.is_empty():
+		return
+	_anotar(tr("  ¡Cayó %s! Sus compañeros se asustan.") % u["nombre"])
+	for otro in propios:
+		var cuanto := MORAL_POR_CAIDO_PEGADOS if pegados.any(func(p): return is_same(p, otro)) else MORAL_POR_CAIDO
+		_bajar_moral(otro, cuanto)
 
 
 ## Trofeos que se ganan al derribar a un enemigo (según quién y cómo).
@@ -819,6 +846,8 @@ func bonus_de_ataque(atacante: Dictionary, c: Dictionary, objetivo: Dictionary) 
 		bonus += BONUS_EMBOSCADA
 	if con_sisu(atacante):
 		bonus += 1
+	if nervioso(atacante):
+		bonus -= 1
 	# Motti: el blanco está rodeado si otro tanque tuyo está a 2 o menos de él.
 	var motti := int(c.get("bonus_motti", 0))
 	if motti > 0:
@@ -1307,6 +1336,11 @@ func _enemigos_en_reserva() -> Dictionary:
 ## Fin de la fase de un bando: manías que dependen de lo que hizo en el turno.
 func _cerrar_turno_de(lista: Array) -> void:
 	for u in lista:
+		# Pánico propio: igual que el enemigo, pierde el turno y al cerrarlo se calma.
+		if vivo(u) and u["bando"] == "aliado" and en_panico(u):
+			u["moral"] = mini(MORAL_RECUPERADA_EN_PANICO, u["moral_max"])
+			_anotar(tr("%s se calma: +%d moral.") % [u["nombre"], MORAL_RECUPERADA_EN_PANICO])
+			_avisar(u, tr("+%d moral") % MORAL_RECUPERADA_EN_PANICO, "moral")
 		if vivo(u) and u.get("mania") == "ritual_te" and not u.get("se_movio", false) and u["moral"] < u["moral_max"]:
 			u["moral"] += 1
 			_anotar(tr("%s se queda quieto tomando té: +1 moral.") % u["nombre"])
