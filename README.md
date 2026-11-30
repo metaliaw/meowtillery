@@ -69,10 +69,14 @@ godot --headless --path . -s tests/test_combate.gd
 
 - **Batalla suelta o campaña.** *Batalla suelta*: una pelea con el batallón, rival y
   dificultad que elijas. *Campaña*: 5 batallas seguidas (Recluta → Veterano → As) en
-  tres mapas (`data/mapas/`: las colinas, el bosque espeso y la ciudad en ruinas). Cada
+  cinco mapas (`data/mapas/`: las colinas, el bosque espeso, el desierto, el río y la
+  ciudad en ruinas). Cada
   gato que sigue en pie al ganar recibe una **medalla** (★, +2 de vida para el resto de la
   campaña), y tras cada victoria se elige una de 3 cartas para el Arsenal. Si pierdes,
-  reintentas esa batalla. Se guarda sola en `user://campana.json`.
+  reintentas esa batalla. Se guarda sola en `user://campana.json`. La pantalla muestra
+  una carta por batallón (tanque, caras de sus gatos y ★ si ya completaste su campaña) y,
+  en curso, el camino de 5 batallas con mapa, dificultad en estrellas, tanque rival y
+  cuáles ganaste.
 - **Fichas técnicas.** Desde el menú: los 21 tanques y los 7 aviones con su sprite, datos reales
   (país, peso, cañón, blindaje, velocidad, cuántos se fabricaron) y un "¿Sabías que…?".
 - **Batallones y gatos.** Antes del combate se elige batallón y rival (o rival al azar).

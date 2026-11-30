@@ -7,14 +7,12 @@
  "Volver al menú": "Back to menu",
  "¡Victoria! Tus gatos ganaron medallas.": "Victory! Your cats earned medals.",
  "Elige una carta de recompensa: va a tu Arsenal y la puedes llevar a la próxima batalla.": "Pick a reward card: it goes to your Arsenal and you can take it to the next battle.",
- "%s  [%d]\n%s": "%s  [%d]\n%s",
  "¡CAMPAÑA COMPLETADA!": "CAMPAIGN COMPLETE!",
  "Tus gatos ganaron las 5 batallas. Estas son sus medallas:": "Your cats won all 5 battles. Here are their medals:",
  "Terminar campaña": "End campaign",
  "%s · batalla %d de %d": "%s · battle %d of %d",
  "Ganada": "Won",
  "Próxima": "Next",
- "%d. %s\n%s\nvs %s\n%s": "%d. %s\n%s\nvs %s\n%s",
  "Mapa": "Map",
  "Medallas de tus gatos (+%d de vida cada una):": "Your cats' medals (+%d health each):",
  "¡A la batalla!": "To battle!",
@@ -688,5 +686,9 @@
  "A tiro de la carta": "In the card's range",
  "Te pueden derribar": "You could be knocked out",
  "BOTÍN": "LOOT",
- "Botín de un solo uso": "One-use loot"
+ "Botín de un solo uso": "One-use loot",
+ "Completada": "Completed",
+ "Batalla %d": "Battle %d",
+ "vs %s": "vs %s",
+ "Por jugar": "Coming up"
 }
