@@ -136,13 +136,13 @@ class Diagrama extends Control:
 	var blindaje: Dictionary = {}
 	var orientacion := Vector2i.RIGHT
 	var resaltar := ""
-	## El dibujo se pensó en 124 px; va a escala para que las dos fichas quepan en el panel.
+	## El dibujo se pensó en 124 px y se escala al tamaño del control (104 en el combate,
+	## para que las dos fichas quepan; más chico en la pantalla de elegir batallón).
 	## Los círculos con el número no se achican, para que se sigan leyendo.
 	const TAM := 104.0
-	const ESCALA := TAM / 124.0
 
-	func _init() -> void:
-		custom_minimum_size = Vector2(TAM, TAM)
+	func _init(tam: float = TAM) -> void:
+		custom_minimum_size = Vector2(tam, tam)
 
 	func configurar(b: Dictionary, o: Vector2i, lado: String) -> void:
 		blindaje = b
@@ -152,7 +152,7 @@ class Diagrama extends Control:
 
 	func _draw() -> void:
 		var c := size / 2
-		var d := Vector2(orientacion) * ESCALA
+		var d := Vector2(orientacion) * (minf(size.x, size.y) / 124.0)
 		var p := Vector2(-d.y, d.x)
 		# Orugas, casco, torreta y cañón.
 		for lado in [-1.0, 1.0]:

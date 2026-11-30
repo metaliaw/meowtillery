@@ -6,6 +6,8 @@ extends Control
 const Estilo := preload("res://scripts/estilo.gd")
 const Datos := preload("res://scripts/datos.gd")
 const Gato := preload("res://scripts/gato_animado.gd")
+const Ficha := preload("res://scripts/ficha.gd")
+const Carta := preload("res://scripts/carta.gd")
 
 const ESCENA_COMBATE := "res://scenes/combate.tscn"
 const ESCENA_MENU := "res://scenes/menu.tscn"
@@ -13,14 +15,18 @@ const ANCHO_CARTA := 1180
 const ANCHO_GATO := 370
 
 
-var _nombres_cartas := {}  # id -> nombre, para mostrar las cartas de cada gato
+var _cartas := {}  # id -> carta, para mostrar las cartas de cada gato
+var _casco_mayor := 1  # la vida más alta del juego: escala de las barras de vida
 var _arsenal: HBoxContainer
 var _detalle: Control  # donde va la carta del batallón elegido
 
 
 func _ready() -> void:
 	for c in Datos.leer("res://data/cartas.json"):
-		_nombres_cartas[c["id"]] = c["nombre"]
+		_cartas[c["id"]] = c
+	for bat in Partida.batallones().values():
+		for u in bat["unidades"]:
+			_casco_mayor = maxi(_casco_mayor, int(u["casco"]))
 	theme = Estilo.tema()
 	var fondo := ColorRect.new()
 	fondo.color = Estilo.TAPETE
@@ -62,7 +68,18 @@ func _ready() -> void:
 		b.button_group = grupo
 		b.custom_minimum_size = Vector2(mini(186, (ANCHO_CARTA - 8 * (batallones.size() - 1)) / batallones.size()), 0)
 		b.add_theme_font_size_override("font_size", 15)
-		b.add_theme_stylebox_override("pressed", Estilo.caja(Color(batallones[id]["color"]), Estilo.TINTA, 4))
+		# Franja del color del batallón arriba (como las cartas de la campaña); elegido, todo de color.
+		var color := Color(batallones[id]["color"])
+		for estado in ["normal", "hover"]:
+			var franja := Estilo.caja(Estilo.PAPEL if estado == "normal" else Estilo.PAPEL_HOVER, color, 3)
+			franja.border_width_top = 7
+			franja.content_margin_top = 4
+			franja.content_margin_bottom = 4
+			b.add_theme_stylebox_override(estado, franja)
+		var elegida := Estilo.caja(color, Estilo.TINTA, 4)
+		elegida.content_margin_top = 4
+		elegida.content_margin_bottom = 4
+		b.add_theme_stylebox_override("pressed", elegida)
 		b.button_pressed = id == inicial
 		b.toggled.connect(func(activo: bool):
 			if activo:
@@ -108,7 +125,7 @@ func _refrescar_arsenal() -> void:
 	for i in Partida.arsenal.size():
 		var id: String = Partida.arsenal[i]
 		var b := Button.new()
-		b.text = _nombres_cartas.get(id, id)
+		b.text = _cartas[id]["nombre"] if _cartas.has(id) else id
 		b.toggle_mode = true
 		b.button_pressed = Partida.llevar.has(i)
 		b.custom_minimum_size = Vector2(0, 40)
@@ -209,52 +226,41 @@ func _carta(id: String, b: Dictionary) -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(ANCHO_CARTA, 0)
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 6)
+	caja.add_theme_constant_override("separation", 4)
 	panel.add_child(caja)
 
-	var titulo := Estilo.texto_en_papel(b["nombre"], 22)
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caja.add_child(titulo)
+	# Nombre y lema en una línea: el alto hace falta para los gatos (y que quepa el Arsenal).
+	var cabecera := HBoxContainer.new()
+	cabecera.alignment = BoxContainer.ALIGNMENT_CENTER
+	cabecera.add_theme_constant_override("separation", 12)
+	caja.add_child(cabecera)
+	var nombre := Estilo.texto_en_papel(b["nombre"], 22)
+	nombre.autowrap_mode = TextServer.AUTOWRAP_OFF  # en una fila, con ajuste se encoge a una letra
+	cabecera.add_child(nombre)
 	var lema := Estilo.texto_en_papel("«%s»" % b["lema"], 15)
-	lema.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caja.add_child(lema)
-	var descripcion := Estilo.texto_en_papel(b["descripcion"], 13)
+	lema.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lema.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cabecera.add_child(lema)
+	var descripcion := Estilo.texto_en_papel(b["descripcion"], 15)
 	descripcion.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	descripcion.add_theme_color_override("font_color", Color("4a4858"))
 	caja.add_child(descripcion)
 
-	# Los tres gatos lado a lado, cada uno con su tanque, su manía y sus cartas.
+	# Los tres gatos lado a lado: cara, tanque, vida, movimiento y blindaje a la vista; la
+	# manía en una línea; y sus cartas como fichas del color de su tipo.
 	var tripulacion := HBoxContainer.new()
 	tripulacion.alignment = BoxContainer.ALIGNMENT_CENTER
 	tripulacion.add_theme_constant_override("separation", 14)
 	caja.add_child(tripulacion)
 	var gatos: Array[Gato] = []
 	for u in b["unidades"]:
-		var fila := HBoxContainer.new()
-		fila.add_theme_constant_override("separation", 8)
-		fila.custom_minimum_size = Vector2(ANCHO_GATO, 0)
-		var retrato := VBoxContainer.new()
-		retrato.add_theme_constant_override("separation", 0)
 		var gato := Gato.new(2, load(u["gato"]))
 		gatos.append(gato)
-		retrato.add_child(gato)
-		retrato.add_child(Estilo.imagen(u["sprite"], 1))
-		fila.add_child(retrato)
-		var datos := VBoxContainer.new()
-		datos.add_theme_constant_override("separation", 0)
-		datos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		datos.add_child(Estilo.texto_en_papel("%s · %s" % [u["nombre"], u["inspirado_en"]], 15))
-		datos.add_child(Estilo.texto_en_papel(u["mania_texto"], 12))
-		var nombres_cartas: Array = u.get("habilidades", []).map(func(id): return _nombres_cartas.get(id, id))
-		if not nombres_cartas.is_empty():
-			var cartas_gato := Estilo.texto_en_papel(tr("Cartas: ") + ", ".join(nombres_cartas), 12)
-			cartas_gato.add_theme_color_override("font_color", Color("3b6fb0"))
-			datos.add_child(cartas_gato)
-		fila.add_child(datos)
-		tripulacion.add_child(fila)
+		tripulacion.add_child(_tripulante(u, gato))
 
 	var elegir := Button.new()
 	elegir.text = tr("Jugar con este batallón")
-	elegir.custom_minimum_size = Vector2(360, 46)
+	elegir.custom_minimum_size = Vector2(360, 42)
 	elegir.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	elegir.pressed.connect(func():
 		Partida.preparar_partida_libre()
@@ -266,3 +272,111 @@ func _carta(id: String, b: Dictionary) -> Control:
 			g.animar("happy", 0.9))
 	caja.add_child(elegir)
 	return panel
+
+
+## Un gato del batallón: arriba cara, nombre, tanque, vida, movimiento y blindaje; debajo
+## su manía y sus cartas.
+func _tripulante(u: Dictionary, gato: Gato) -> Control:
+	var columna := VBoxContainer.new()
+	columna.custom_minimum_size = Vector2(ANCHO_GATO, 0)
+	columna.add_theme_constant_override("separation", 4)
+	var arriba := HBoxContainer.new()
+	arriba.add_theme_constant_override("separation", 8)
+	columna.add_child(arriba)
+	gato.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	arriba.add_child(gato)
+	var datos := VBoxContainer.new()
+	datos.add_theme_constant_override("separation", 0)
+	datos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	datos.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	arriba.add_child(datos)
+	datos.add_child(Estilo.texto_en_papel(u["nombre"], 18))
+	var clase := clampi(int(u.get("clase", 1)), 1, 3)
+	var tanque := Estilo.texto_en_papel("%s · %s %s" % [u["inspirado_en"], [tr("Ligero"), tr("Medio"), tr("Pesado")][clase - 1],
+		"▲".repeat(clase)], 15)
+	tanque.add_theme_color_override("font_color", Color("6b6b78"))
+	tanque.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tanque.clip_text = true
+	tanque.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tanque.custom_minimum_size = Vector2(1, 0)
+	tanque.mouse_filter = Control.MOUSE_FILTER_STOP
+	tanque.tooltip_text = tanque.text
+	datos.add_child(tanque)
+	var medidas := Medidas.new()
+	medidas.casco = int(u["casco"])
+	medidas.casco_mayor = _casco_mayor
+	medidas.movimiento = int(u["movimiento"])
+	datos.add_child(medidas)
+	# El mismo dibujo del blindaje que la ficha del combate, más chico.
+	var blindaje := Ficha.Diagrama.new(84.0)
+	var lados: Dictionary = u["blindaje"]
+	if u.get("mania") == "fundido":
+		lados = lados.merged({"flanco": lados["frente"]}, true)
+	blindaje.configurar(lados, Vector2i.RIGHT, "")
+	blindaje.tooltip_text = tr("Blindaje: frente %d · flanco %d · trasera %d") % [
+		int(lados["frente"]), int(lados["flanco"]), int(lados.get("trasera", 0))]
+	arriba.add_child(blindaje)
+
+	var mania := Estilo.texto_en_papel(tr(u["mania_texto"]), 15)
+	mania.add_theme_constant_override("line_spacing", -4)
+	columna.add_child(mania)
+
+	var fichas := HFlowContainer.new()
+	fichas.add_theme_constant_override("h_separation", 6)
+	fichas.add_theme_constant_override("v_separation", 4)
+	columna.add_child(fichas)
+	for id in u.get("habilidades", []):
+		if _cartas.has(id):
+			fichas.add_child(_ficha_carta(_cartas[id]))
+	return columna
+
+
+## Carta de un gato en chico: su nombre con el color de su tipo; al pasar el mouse, qué hace.
+func _ficha_carta(c: Dictionary) -> Control:
+	var panel := PanelContainer.new()
+	var color: Color = Carta.color_de(c.get("tipo", ""))
+	var s := Estilo.caja(Estilo.PAPEL, color, 2)
+	s.border_width_left = 6
+	s.set_content_margin_all(3)
+	s.content_margin_left = 8
+	s.content_margin_right = 8
+	s.shadow_size = 0
+	panel.add_theme_stylebox_override("panel", s)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.mouse_default_cursor_shape = Control.CURSOR_HELP
+	panel.tooltip_text = "%s · %s (%d)\n%s" % [Carta.tr_tipo(c.get("tipo", ""), false), c["nombre"], int(c["coste"]),
+		tr(c["texto"]).replace("\n", " ")]
+	var l := Label.new()
+	l.text = c["nombre"]
+	l.add_theme_font_size_override("font_size", Estilo.TAM_MIN)
+	l.add_theme_color_override("font_color", Estilo.TINTA)
+	panel.add_child(l)
+	return panel
+
+
+# ---------------------------------------------------------------------------
+## Vida en barra (a escala de la más alta del juego) y movimiento en puntos.
+class Medidas extends Control:
+	const Estilo := preload("res://scripts/estilo.gd")
+	var casco := 1
+	var casco_mayor := 1
+	var movimiento := 0
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(150, 42)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var fuente := get_theme_default_font()
+		var tinta := Color("4a4858")
+		draw_string(fuente, Vector2(0, 15), tr("Vida"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tinta)
+		var r := Rect2(Vector2(54, 5), Vector2(maxf(size.x - 54 - 28, 20), 10))
+		draw_rect(r, Color(0, 0, 0, 0.15))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * float(casco) / casco_mayor, r.size.y)), Color("4fb87a"))
+		draw_rect(r, Estilo.TINTA, false, 1.5)
+		draw_string(fuente, Vector2(r.end.x + 5, 15), str(casco), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tinta)
+		draw_string(fuente, Vector2(0, 37), tr("Mover"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tinta)
+		for i in movimiento:
+			var c := Vector2(60 + i * 14, 32)
+			draw_circle(c, 5.5, Estilo.TINTA)
+			draw_circle(c, 4.0, Color("6fb6ff"))

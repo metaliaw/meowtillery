@@ -129,7 +129,6 @@
  "Al azar": "Random",
  "Mapa:": "Map:",
  "Dificultad:": "Difficulty:",
- "Cartas: ": "Cards: ",
  "Jugar con este batallón": "Play this battalion",
  "¡Inspección sorpresa! La teniente Michi toma el mando.": "Surprise inspection! Lieutenant Michi takes command.",
  "Menú\n(Esc)": "Menu\n(Esc)",
@@ -690,5 +689,6 @@
  "Completada": "Completed",
  "Batalla %d": "Battle %d",
  "vs %s": "vs %s",
- "Por jugar": "Coming up"
+ "Por jugar": "Coming up",
+ "Blindaje: frente %d · flanco %d · trasera %d": "Armor: front %d · flank %d · rear %d"
 }

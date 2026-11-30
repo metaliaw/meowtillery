@@ -236,7 +236,7 @@ godot --headless --path . -s tests/test_combate.gd
 | `data/mapa.json` | Terreno (filas de letras) y posiciones iniciales. |
 | `data/batallones.json` | Batallones: lema, cartas propias y unidades (gato, tanque, casco, blindaje por lado, movimiento, moral, manía, acciones cuando es el rival). |
 | `data/cartas.json`, `mazo_inicial.json` | Cartas (las de un batallón llevan `"batallon"`) y mazo general. Para equilibrar el juego, se edita aquí. |
-| `scripts/partida.gd`, `scripts/eleccion.gd` | Autoload `Partida` (batallón elegido y armado del combate) y pantalla de elegir batallón. |
+| `scripts/partida.gd`, `scripts/eleccion.gd` | Autoload `Partida` (batallón elegido y armado del combate) y pantalla de elegir batallón: pestañas con la franja de color de cada batallón y, por gato, cara, tanque, barra de vida, puntos de movimiento, dibujo del blindaje, manía y sus cartas como fichas del color de su tipo (al pasar el mouse dicen qué hacen). |
 | `tools/gatos/` | `generar_gatos.py` dibuja los gatos tanquistas (`assets/gatos/`) con la base de Muffy (`muchi.py`, `pixlib.py`), cambiando pelaje, ojos, marcas, gorro (boina, shlemofon con gafas o gorra de oficial) y carácter (Michi es "mañosa": frunce el ceño en reposo). Requiere Pillow. |
 | `tests/datos/` | Unidades fijas de prueba, para que las pruebas no cambien al equilibrar. |
 | `scripts/mapa.gd` | Grilla, costes y búsqueda de caminos. |
