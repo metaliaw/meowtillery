@@ -310,7 +310,6 @@
  "3 daño, +2 por cada otro\ntanque tuyo a 4 del blanco.": "3 damage, +2 for each other tank of yours within 4 of the target.",
  "Cañón 17 libras": "17-pounder Gun",
  "7 daño, perfora 3.\nAlcance 1-4.": "7 damage, pierce 3. Range 1-4.",
- "6 daño, perfora 2, y 1\na los pegados. Alc. 1-3.": "6 damage, pierce 2, and 1 to adjacent. Rng. 1-3.",
  "Cañón de 85": "85 mm Gun",
  "5 daño, perfora 2.\nAlcance 1-4.": "5 damage, pierce 2. Range 1-4.",
  "10 daño, perfora 3.\nAlc. 2-5. Recarga lenta.": "10 damage, pierce 3. Rng. 2-5. Slow reload.",
@@ -535,7 +534,6 @@
  "+3 escudo a todo el\npelotón. Este no se\nmueve más.": "+3 shield to the whole platoon. This one can't move again.",
  "+3 vida y +1 moral a\neste y a los pegados.\nNo se mueve más.": "+3 health and +1 morale to this tank and adjacent ones. It can't move again.",
  "6 daño, perfora 2.\nAlcance 1-4.": "6 damage, pierce 2. Range 1-4.",
- "4 daño, perfora 2;\n+2 por flanco o trasera.\nAlcance 1-4.": "4 damage, pierce 2; +2 on flank or rear. Range 1-4.",
  "7 daño y 1 a los pegados.\nPerfora 1. Alc. 2-4.": "7 damage and 1 to adjacent. Pierce 1. Rng. 2-4.",
  "+1 energía y +1 moral a\ntodos. Este se sienta\na tomar café.": "+1 energy and +1 morale to everyone. This one sits down for coffee.",
  "Primo Victoria": "Primo Victoria",
@@ -702,5 +700,7 @@
  "Cuando no te quede nada por hacer, pulsa Terminar turno. ¡Derrota a todos los enemigos para ganar! Cada tanque que derribes te deja quedarte con una de sus cartas: es botín, y lo que no uses se guarda en tu Arsenal.": "When there's nothing left to do, press End turn. Defeat all the enemies to win! Every tank you knock out lets you keep one of its cards: that's loot, and whatever you don't use goes to your Arsenal.",
  "En Veterano y As puedes pedir un avión una vez por batalla. En As el enemigo también: si ves una mira roja en el tablero, ¡sal de esa casilla!": "On Veteran and Ace you can call in a plane once per battle. On Ace the enemy can too: if you see a red crosshair on the board, get out of that square!",
  "En el turno 3 se tira el dado del frente: puede llover, haber niebla o llegar pescado para todos. En el turno 5 aparece un Chaffee perdido con el mapa al revés y se une al bando que va perdiendo.": "On turn 3 the Frontline Die is rolled: it might rain, get foggy or bring fish for everyone. On turn 5 a lost Chaffee shows up with its map upside down and joins whichever side is losing.",
- "Y tranquilo: si un tanque cae, su gato siempre salta y escapa a salvo. ¿Lista la tripulación?": "And don't worry: if a tank goes down, its cat always jumps out and escapes safely. Is the crew ready?"
+ "Y tranquilo: si un tanque cae, su gato siempre salta y escapa a salvo. ¿Lista la tripulación?": "And don't worry: if a tank goes down, its cat always jumps out and escapes safely. Is the crew ready?",
+ "7 daño, perfora 2, y 1\na los pegados. Alc. 1-3.": "7 damage, pierce 2, and 1 to adjacent. Rng. 1-3.",
+ "5 daño, perfora 2;\n+2 por flanco o trasera.\nAlcance 1-4.": "5 damage, pierce 2; +2 on flank or rear. Range 1-4."
 }

@@ -176,9 +176,11 @@ godot --headless --path . -s tests/test_combate.gd
   además actúan todos y no hay red de seguridad. En Recluta y Veterano hay **red de
   seguridad**: un tanque que empieza sano la fase enemiga no cae en ella ("¡salvado por los
   bigotes!"). Una **calavera roja** avisa qué tanque propio podrían destruir. Con el bot
-  de QA (100 batallas por caso): Recluta ~100% jugando bien y 45-100% al azar; Veterano
-  45-100% según el batallón (~77%); As 26-95% (~60%). `tools/qa/cartas.gd` mide cuánto
-  aporta cada carta.
+  de QA jugando bien (100-300 batallas por caso): Recluta ~100%; Veterano y As ~95% de
+  media. Casi todo lo que no es victoria es una batalla larga que el bot corta a los 30
+  turnos (el juego no tiene límite): las derrotas quedan en 0-10%, salvo estadounidenses
+  contra soviéticos en Veterano (~20%, el bot lanza a Waffles solo al frente).
+  `tools/qa/cartas.gd` mide cuánto aporta cada carta.
 - **Lectura del tablero.** Cada tanque tiene una base del color de su bando (azul tuyo,
   rojo enemigo) y galones de clase según su fuerza: 1 ligero, 2 medio, 3 pesado (campo
   `clase` en `data/batallones.json`). Los restos en llamas duran el turno del derribo;

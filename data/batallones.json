@@ -165,7 +165,7 @@
         "acciones": [
           {
             "nombre": "Cañonazo de 122",
-            "dano": 11,
+            "dano": 10,
             "penetracion": 3,
             "alcance": [
               2,
@@ -208,7 +208,7 @@
         "acciones": [
           {
             "nombre": "Disparo de 85",
-            "dano": 6,
+            "dano": 5,
             "penetracion": 2,
             "alcance": [
               1,
@@ -217,7 +217,7 @@
           },
           {
             "nombre": "Cortina térmica",
-            "escudo": 3
+            "escudo": 2
           }
         ],
         "habilidades": [
@@ -250,7 +250,7 @@
         "acciones": [
           {
             "nombre": "Disparo de 85",
-            "dano": 6,
+            "dano": 5,
             "penetracion": 2,
             "alcance": [
               1,
@@ -259,7 +259,7 @@
           },
           {
             "nombre": "Cortina térmica",
-            "escudo": 3
+            "escudo": 2
           }
         ],
         "habilidades": [
@@ -293,7 +293,7 @@
       "acciones": [
         {
           "nombre": "Disparo de 85",
-          "dano": 6,
+          "dano": 5,
           "penetracion": 2,
           "alcance": [
             1,
@@ -397,7 +397,7 @@
         "acciones": [
           {
             "nombre": "Cañón de 76",
-            "dano": 6,
+            "dano": 5,
             "penetracion": 3,
             "alcance": [
               1,
@@ -435,7 +435,7 @@
         "acciones": [
           {
             "nombre": "Cañón de 90",
-            "dano": 8,
+            "dano": 7,
             "penetracion": 3,
             "alcance": [
               1,
