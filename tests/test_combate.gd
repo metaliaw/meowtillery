@@ -491,6 +491,16 @@ func _probar_dificultad() -> void:
 	var as_ := _con_dificultad("as")
 	_comprobar(as_.enemigos.all(func(e): return not e["intencion"].get("reserva", false)), "As: actúan todos")
 
+	# Vida extra de los rivales en la batalla suelta (Boris: 30 de casco), no en la campaña.
+	var vida_boris := func(c: Combate) -> int: return int(c.enemigos[0]["casco_max"])
+	_comprobar(vida_boris.call(recluta) == 30, "Recluta: los rivales traen su vida normal")
+	_comprobar(vida_boris.call(_con_dificultad("veterano")) == 39, "Veterano: los rivales traen 30% más de vida")
+	_comprobar(vida_boris.call(as_) == 41, "As: los rivales traen 35% más de vida")
+	var de_campana := Combate.new()
+	PartidaScript.iniciar_combate(de_campana, "britanico", "sovietico", 7, false, "as",
+		PartidaScript.MAPA_LIBRE, {}, true, false)
+	_comprobar(vida_boris.call(de_campana) == 30, "Campaña: los rivales no traen vida extra")
+
 	# El daño anunciado ya trae el ajuste de la dificultad.
 	var base: Dictionary = recluta.enemigos[0]
 	for c in [recluta, as_]:

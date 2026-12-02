@@ -83,7 +83,7 @@ func _ganadas(jugador: String, rival: String, dif: String, mapa: String, medalla
 	var ganadas := 0
 	for semilla in BATALLAS:
 		var c := Combate.new()
-		PartidaScript.iniciar_combate(c, jugador, rival, semilla, false, dif, mapa, medallas, chaffee)
+		PartidaScript.iniciar_combate(c, jugador, rival, semilla, false, dif, mapa, medallas, chaffee, false)
 		while c.estado == "jugando" and c.turno <= TURNOS_MAX:
 			bot.jugar_turno(c)
 		if c.estado == "victoria":

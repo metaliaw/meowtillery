@@ -22,12 +22,12 @@ const BATALLAS_SIN_MICHI_MAX := 3
 const DIFICULTADES := {
 	"recluta": {"nombre": "Recluta", "texto": "Para aprender. Actúan 2 enemigos por turno y pegan 1 menos.",
 		"acciones_max": 2, "bonus_dano": -1, "ia_lista": false, "salvavidas": true, "dado_amable": true},
-	"veterano": {"nombre": "Veterano", "texto": "El enemigo piensa: remata, flanquea, se cubre cuando está dañado y pega 1 más. Un tanque sano no cae en un solo turno. De lejos puedes rozar. Tienes un avión de apoyo.",
+	"veterano": {"nombre": "Veterano", "texto": "Piensan, pegan 1 más y tienen 30% más de vida. Un tanque sano no cae en un solo turno. De lejos puedes rozar y tienes un avión.",
 		"acciones_max": 3, "bonus_dano": 1, "ia_lista": true, "salvavidas": true, "punteria": true,
-		"aereo": true},
-	"as": {"nombre": "As", "texto": "Sin piedad: actúan todos, piensan, pegan 1 más y no hay red de seguridad. El rival también pide un avión.",
+		"aereo": true, "vida_enemiga": 30},
+	"as": {"nombre": "As", "texto": "Sin piedad: actúan todos, piensan, pegan 1 más, tienen 35% más de vida y no hay red de seguridad. El rival también pide un avión.",
 		"acciones_max": 4, "bonus_dano": 1, "ia_lista": true, "punteria": true,
-		"aereo": true, "aereo_enemigo": true},
+		"aereo": true, "aereo_enemigo": true, "vida_enemiga": 35},
 }
 
 ## Mapa de las partidas sueltas y mapas de la campaña.
@@ -208,7 +208,8 @@ func nueva_batalla(combate) -> bool:
 	batallas_sin_michi = 0 if viene else batallas_sin_michi + 1
 	iniciar_combate(combate, jugador, rival, -1, viene, dificultad, mapa_actual,
 		campana.get("medallas", {}) if modo_campana else {},
-		not modo_campana or int(campana.get("batalla", 0)) >= CAMPANA_CHAFFEE_DESDE)
+		not modo_campana or int(campana.get("batalla", 0)) >= CAMPANA_CHAFFEE_DESDE,
+		not modo_campana)  # la campaña tiene su propia progresión: sin vida extra
 	var posiciones := llevar.filter(func(i): return i >= 0 and i < arsenal.size())
 	posiciones.sort()
 	for i in posiciones:
@@ -279,7 +280,7 @@ func elegir(id_batallon: String) -> void:
 ## mando y da órdenes.
 static func iniciar_combate(combate, id_jugador: String, id_rival: String, semilla: int = -1,
 		con_michi: bool = false, id_dificultad: String = "", ruta_mapa: String = MAPA_LIBRE,
-		medallas: Dictionary = {}, con_chaffee: bool = true) -> void:
+		medallas: Dictionary = {}, con_chaffee: bool = true, vida_extra: bool = true) -> void:
 	var b := batallones()
 	var mazo: Array = []
 	combate.oficial = OFICIAL if con_michi else {}
@@ -299,10 +300,17 @@ static func iniciar_combate(combate, id_jugador: String, id_rival: String, semil
 			u["casco"] = int(u["casco"]) + VIDA_POR_MEDALLA * n
 			u["nombre"] = "%s %s" % [u["nombre"], "★".repeat(n)]
 		propios.append(u)
+	# Dificultad "vida_enemiga": en la batalla suelta los rivales vienen con más vida (en %).
+	var extra := int(combate.dificultad.get("vida_enemiga", 0)) if vida_extra else 0
+	var rivales: Array = []
+	for def in b[id_rival]["unidades"]:
+		var u: Dictionary = def.duplicate(true)
+		u["casco"] = int(round(int(u["casco"]) * (100 + extra) / 100.0))
+		rivales.append(u)
 	combate.iniciar(
 		Datos.leer(ruta_mapa),
 		propios,
-		b[id_rival]["unidades"],
+		rivales,
 		Datos.leer("res://data/cartas.json"),
 		mazo,
 		semilla)
